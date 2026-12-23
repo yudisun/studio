@@ -47,8 +47,9 @@ a{color:var(--accent)}
   background:rgba(246,239,230,.93);backdrop-filter:blur(16px);
   border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 #tabs button{flex:1;padding:9px 0 7px;display:flex;flex-direction:column;align-items:center;gap:3px;
-  color:var(--fg3);font-size:10.5px;letter-spacing:.02em;min-height:56px;justify-content:center}
-#tabs button .ic{font-size:21px;line-height:1}
+  color:var(--fg2);font-size:10.5px;letter-spacing:.02em;min-height:56px;justify-content:center}
+#tabs button .ic{display:block;width:24px;height:24px;line-height:1}
+#tabs button .ic svg{display:block;width:24px;height:24px}
 #tabs button[aria-current="true"]{color:var(--fg);font-weight:650}
 
 /* ---------- generic bits ---------- */
@@ -523,11 +524,30 @@ function opts(list,sel){
 /* ==================================================================
    render
    ================================================================== */
+/* Lucide icons, ISC license; see LUCIDE-LICENSE.txt. Kept inline for offline use. */
+function navIcon(paths,square=false){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="'+(square?'square':'round')+'" stroke-linejoin="'+(square?'miter':'round')+'" aria-hidden="true" focusable="false">'+
+    paths.map(d=>'<path d="'+d+'"/>').join('')+'</svg>';
+}
 const TABS=[
-  {k:'inspo',    ic:'&#9634;', label:'Inspo'},
-  {k:'materials',ic:'&#9673;', label:'Materials'},
-  {k:'pieces',   ic:'&#9711;', label:'Pieces'},
-  {k:'backup',   ic:'&#8635;', label:'Backup'}
+  {k:'inspo',ic:navIcon([
+    'M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z',
+    'M16 8 2 22','M17.5 15H9'
+  ]),label:'Inspo'},
+  {k:'materials',ic:navIcon([
+    'M10 2v2','M14 2v4','M17 2a1 1 0 0 1 1 1v9H6V3a1 1 0 0 1 1-1z',
+    'M6 12a1 1 0 0 0-1 1v1a2 2 0 0 0 2 2h2a1 1 0 0 1 1 1v2.9a2 2 0 1 0 4 0V17a1 1 0 0 1 1-1h2a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1'
+  ]),label:'Materials'},
+  {k:'pieces',ic:navIcon([
+    'M10 2v5.632c0 .424-.272.795-.653.982A6 6 0 0 0 6 14c.006 4 3 7 5 8',
+    'M10 5H8a2 2 0 0 0 0 4h.68',
+    'M14 2v5.632c0 .424.272.795.652.982A6 6 0 0 1 18 14c0 4-3 7-5 8',
+    'M14 5h2a2 2 0 0 1 0 4h-.68','M18 22H6','M9 2h6'
+  ]),label:'Pieces'},
+  {k:'backup',ic:navIcon([
+    'M10 5H3','M12 19H3','M14 3v4','M16 17v4','M21 12h-9',
+    'M21 19h-5','M21 5h-7','M8 10v4','M8 12H3'
+  ],true),label:'Settings'}
 ];
 function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(t=>
@@ -1170,7 +1190,7 @@ function pinHTML(pn){ return layersLabelHTML(pn.layers||[]); }
    ------------------------------------------------------------------ */
 function viewBackup(){
   const n=S.materials.length+S.clays.length+S.pieces.length+S.inspo.length;
-  return '<div class="hdr"><div style="flex:1"><h1>Backup</h1>'+
+  return '<div class="hdr"><div style="flex:1"><h1>Settings</h1>'+
     '<div class="sub">'+n+' records</div></div></div><div class="wrap">'+
     '<div class="card"><dl class="infogrid">'+
       '<dt>Surface materials</dt><dd>'+S.materials.length+'</dd>'+

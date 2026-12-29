@@ -8,7 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Studio">
-<meta name="theme-color" content="#f6efe6">
+<meta name="theme-color" content="#f7fafb">
+<meta name="studio-design" content="porcelain-6a">
 <link rel="manifest" href="manifest.webmanifest?v=moonjar-1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=moonjar-1">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=moonjar-1">
@@ -243,6 +244,93 @@ input[type=color].in{padding:5px;height:var(--tap)}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(96px + var(--safe-b));z-index:90;
   background:var(--fg);color:var(--bg);padding:13px 16px;border-radius:12px;font-size:14.5px;
   font-weight:600;text-align:center;animation:up .2s}
+/* Compact Porcelain · Hot Foot. Controls keep their full touch targets. */
+:root{
+ --bg:#f7fafb;--bg2:#fff;--bg3:#eaf0f3;--line:#dbe3e7;
+ --fg:#152232;--fg2:#415162;--fg3:#5c6976;
+ --accent:var(--fg);--accent-fg:white;--r:15px;
+ --flare:#ff592e;--gold:#ffbe37;--blue:#1759d4;--jade:#609b88;
+ --dock:76px;
+}
+body{font-family:"Helvetica Neue",-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+#app{padding-top:var(--safe-t);padding-bottom:calc(var(--dock) + var(--safe-b) + 10px)}
+#app>.hdr:first-child{min-height:69px;gap:8px;padding:13px 10px 9px 15px}
+#app>.hdr:first-child::before{
+ content:"";width:37px;height:37px;flex:none;border-radius:50%;
+ background:var(--flare) url("data:image/webp;base64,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") center/115% auto no-repeat
+}
+#app>.hdr:first-child>div:first-child{display:flex;align-items:center;gap:6px;min-width:0}
+#app>.hdr:first-child h1{font-size:clamp(23px,7vw,27px);line-height:1.15;letter-spacing:-.064em;font-weight:700;flex:none}
+#app>.hdr:first-child .sub{font-size:12px;line-height:1.2;color:var(--fg2);letter-spacing:-.02em;margin-top:3px}
+#app>.hdr:first-child .editpill{background:none;text-transform:none;font-size:13.5px;letter-spacing:-.02em;font-weight:560;padding:0 6px;min-height:44px;min-width:44px}
+#app>.hdr:first-child .iconbtn{position:relative;background:transparent;isolation:isolate;width:46px;height:46px;color:white;margin-left:0!important;font-size:0}
+#app>.hdr:first-child .iconbtn:before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--fg);z-index:-1}
+#app>.hdr:first-child .iconbtn:after{content:"";width:16px;height:16px;background:linear-gradient(white,white) center/100% 1.8px no-repeat,linear-gradient(white,white) center/1.8px 100% no-repeat}
+#app>.hdr:first-child .cancel-selection{width:46px;height:46px;background:var(--fg);color:white;border-radius:50%;font-size:22px;border:5px solid var(--bg)}
+#tabs{height:calc(var(--dock) + var(--safe-b));background:var(--bg);border:0;backdrop-filter:none;padding:14px 2.2% calc(var(--safe-b) + 7px)}
+#tabs button{font-size:11px;letter-spacing:-.015em;gap:4px;padding:0;color:var(--fg);font-weight:500;min-height:50px;isolation:isolate;position:relative}
+#tabs button .ic,#tabs button .ic svg{width:20px;height:20px}
+#tabs button[aria-current="true"]{font-weight:720;color:#13100e}
+#tabs button[aria-current="true"]:before,.piecebar button[aria-pressed=true]:before{
+ content:"";position:absolute;inset:0 auto;width:min(64px,87%);background:var(--flare);z-index:-1;border-radius:9px;
+ box-shadow:0 -3px var(--gold),0 -6px var(--blue),0 -9px var(--jade)
+}
+#tabs button[aria-current="true"] svg{stroke-width:2.35}
+.selbar{bottom:calc(var(--dock) + var(--safe-b))}
+#app:has(.selbar){padding-bottom:calc(var(--dock) + var(--safe-b) + 82px)}
+.piecebar{min-height:54px;display:flex;align-items:center;gap:1px;padding:0 8px 4px 15px}
+.piecebar button{display:inline-flex;position:relative;align-items:center;justify-content:center;min-height:46px;min-width:46px;font-weight:550;font-size:14px;letter-spacing:-.025em;isolation:isolate;gap:7px}
+.piecebar svg{width:19px;height:19px;stroke-width:1.9}
+.piecebar .left{margin-right:auto;min-width:0;justify-content:start;padding-right:4px}
+.piecebar .left span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45vw}
+.piecebar .left svg{width:15px;height:15px;flex:none}
+.piecebar button[aria-pressed=true]:before{inset:7px 6px 5px;width:auto;box-shadow:0 -2.5px var(--blue),0 -5px var(--gold)}
+.piecebar button[aria-pressed=true]{color:#14110f}
+.piecebar button[aria-pressed=true] svg{stroke-width:2.25}
+.piecebar .search{margin:0 6px 0 0;min-width:0;height:43px;min-height:43px;border-radius:12px;font-size:16px}
+.piecebar .viewsel{padding:0 14px;min-height:42px;border-radius:30px;background:var(--fg);color:#fff;margin-right:6px}
+.piecebar .viewsel:disabled{opacity:.42}
+.piecebar .selected{margin-right:auto;font-size:14px;font-weight:600}
+.grid{gap:4px;padding:0 5px}
+.grid .cell{border-radius:7px}
+.pieces-grid .cell{padding-top:104%}
+.pieces-grid .cell .placeholder{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;padding:5px;overflow-wrap:anywhere}
+.pieces-grid .cell .ck,.grid .cell .ck{top:auto;bottom:8px;right:8px;border-radius:5px;background:var(--flare);color:#111;font-weight:800;box-shadow:0 0 0 1.5px white;font-size:15px}
+.grid .cell.sel img{opacity:1}
+.pieces-grid .cell.sel{overflow:visible}
+.pieces-grid .cell.sel img,.pieces-grid .cell.sel .placeholder{inset:5% 4% 3%;width:92%;height:92%;border-radius:6px;box-shadow:0 0 0 2px var(--flare),0 -4px var(--gold),0 -7px var(--blue)}
+.pieces-grid .cell.sel .ck{bottom:10%;right:9%}
+.piece-list{padding:0 15px}
+.piece-list .pcard{align-items:center;background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding:9px 0;gap:13px}
+.piece-list .pcard .ph{width:65px;height:65px;min-height:0;border-radius:10px}
+.piece-list .pcard .bd{padding:0}
+.piece-list .pcard h3{letter-spacing:-.027em}
+.piece-list .pcard .mt{font-size:12px;overflow-wrap:anywhere}
+.piece-list .pcard[aria-pressed=true] .ph{box-shadow:0 0 0 2px var(--flare)}
+.piece-list .pcard[aria-pressed=true]:after{content:"✓";background:var(--flare);width:24px;line-height:24px;border-radius:6px;color:#15110c;text-align:center}
+.pin,.pinrow .num,.grid .cell .ck{background:var(--flare);color:#171410}
+.strip .th[aria-current=true],.photostage.pinning{border-color:var(--flare)}
+.pin.on{outline:2px solid white}
+.btn,.editpill,.selbar .sb{font-size:15px;font-weight:630;letter-spacing:-.015em;text-transform:none}
+.btn{border-radius:13px}
+#app .chips{padding-top:3px}
+.chip{min-height:39px;padding:7px 14px}
+#app .chips .chip[aria-pressed="true"]{background:var(--flare);color:#15110d;border-color:transparent}
+#app .swatch{border-radius:50%}
+#app .search{border-radius:13px}
+#app .row .nm,.hdr h1{letter-spacing:-.035em}
+.porcelain-filter .in{border:1px solid var(--line)}
+.porcelain-filter .btn{margin-top:8px}
+@media(max-width:355px){
+ #app>.hdr:first-child{padding-left:12px;gap:6px}
+ #app>.hdr:first-child::before{width:33px;height:33px}
+ #app>.hdr:first-child .sub{font-size:11px}
+ .piecebar{padding:0 5px 4px 12px}
+ .piecebar button{min-width:44px}
+ .piecebar .left span{max-width:39vw}
+ .piecebar .left{gap:3px}
+}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -469,7 +557,7 @@ document.getElementById('filepick').addEventListener('change',async e=>{
    state
    ================================================================== */
 const S={
-  tab:'inspo',
+  tab:'pieces',
   route:null,           // {name:'piece'|'material'|'clay', id}
   materials:[], clays:[], pieces:[], inspo:[],
   q:'', matType:'All', inspoTag:'All', inspoSel:null,
@@ -552,7 +640,7 @@ const TABS=[
 ];
 function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(t=>
-    '<button data-a="tab" data-k="'+t.k+'" aria-current="'+(S.tab===t.k&&!S.route)+'">'+
+    '<button data-a="tab" data-k="'+t.k+'" aria-current="'+(S.tab===t.k)+'">'+
     '<span class="ic">'+t.ic+'</span>'+t.label+'</button>').join('');
 }
 function render(){
@@ -694,12 +782,12 @@ function attachStripDrag(strip){
     document.addEventListener('mouseup',mu);
   });
 }
-function go(tab){ S.tab=tab; S.route=null; S.q=''; S.inspoSel=null; window.scrollTo(0,0); render(); }
+function go(tab){ clearPieceFilters(); S.tab=tab; S.route=null; S.q=''; S.inspoSel=null; window.scrollTo(0,0); render(); }
 function open(name,id){
   S.route={name,id}; S.photoIdx=0; S.pinMode=false; S.activePin=null; S.showPins=true; S.comboOpen=null;
   window.scrollTo(0,0); render();
 }
-function back(){ S.route=null; render(); }
+function back(){ S.route=null; render(); if(S.tab==='pieces') window.scrollTo(0,gallery.scroll); }
 
 /* ------------------------------------------------------------------
    INSPO
@@ -713,7 +801,7 @@ function viewInspo(){
   const list=S.inspo.filter(x=>S.inspoTag==='All'||(x.tags||[]).includes(S.inspoTag));
   const sel=S.inspoSel;
   let h='<div class="hdr"><div style="flex:1"><h1>Inspo</h1>'+
-    '<div class="sub">'+(sel?sel.size+' selected':S.inspo.length+' image'+(S.inspo.length===1?'':'s'))+'</div></div>'+
+    '<div class="sub">'+(sel?sel.size+' selected':S.inspo.length)+'</div></div>'+
     (S.inspo.length?'<button class="editpill" data-a="inspo-select">'+(sel?'Cancel':'Select')+'</button>':'')+
     (sel?'':'<button class="iconbtn" data-a="inspo-add" aria-label="Add images" style="margin-left:8px">+</button>')+
     '</div>';
@@ -738,8 +826,6 @@ function viewInspo(){
       '<span style="flex:1"></span>'+
       '<button class="sb tag" data-a="inspo-sel-tag">Tag</button>'+
       '</div>';
-  }else{
-    h+='<button class="fab" data-a="inspo-add" aria-label="Add images">+</button>';
   }
   return h;
 }
@@ -944,7 +1030,7 @@ function viewMaterials(){
   const showClays=S.matType==='All'||S.matType==='Clay';
 
   let h='<div class="hdr"><div style="flex:1"><h1>Materials</h1>'+
-    '<div class="sub">'+S.materials.length+' surface &middot; '+S.clays.length+' clay</div></div>'+
+    '<div class="sub">'+(S.materials.length+S.clays.length)+'</div></div>'+
     '<button class="iconbtn" data-a="mat-new" aria-label="New material">+</button></div>';
 
   const filters=['All','Glaze','Underglaze','Slip','Oxide','Clay'];
@@ -969,7 +1055,7 @@ function viewMaterials(){
   if(S.matType==='Clay'&&!clays.length){
     h+='<div class="empty"><b>No clay bodies yet</b>Track cone range and what the fired color actually looks like.</div>';
   }
-  h+='</div><button class="fab" data-a="mat-new" aria-label="New material">+</button>';
+  h+='</div>';
   return h;
 }
 function matRow(m,line){
@@ -1062,38 +1148,94 @@ function viewClay(c){
 /* ------------------------------------------------------------------
    PIECES
    ------------------------------------------------------------------ */
-function viewPieces(){
-  const q=S.q.toLowerCase();
-  const list=S.pieces.filter(p=>{
-    if(!q) return true;
-    const clay=clayById(p.clayId);
-    return [p.name,stageOf(p.stage),p.notes,clay&&clay.name].some(v=>(v||'').toLowerCase().includes(q));
-  });
-  let h='<div class="hdr"><div style="flex:1"><h1>Pieces</h1>'+
-    '<div class="sub">'+S.pieces.length+' logged</div></div>'+
-    '<button class="iconbtn" data-a="piece-new" aria-label="New piece">+</button></div>'+
-    '<div class="wrap"><input class="search" data-a="q" placeholder="Search pieces" value="'+esc(S.q)+'">';
-  if(!list.length){
-    h+='<div class="empty"><b>'+(S.pieces.length?'No matches':'No pieces yet')+'</b>'+
-      (S.pieces.length?'Try a different search.':'Tap + and pick a photo of the piece. Then tap the photo to mark which glazes went where.')+'</div>';
-  }else{
-    h+=list.map(p=>pieceCard(p)).join('');
-  }
-  h+='</div><button class="fab" data-a="piece-new" aria-label="New piece">+</button>';
-  return h;
+/* The Porcelain gallery is only a view of S.pieces. Selection never writes to the database. */
+const gallery={
+  view:'grid', clay:'', oldest:false, search:false, selection:null, subset:null, scroll:0
+};
+function clearPieceFilters(){
+  gallery.clay=''; gallery.oldest=false; gallery.search=false;
+  gallery.selection=null; gallery.subset=null; gallery.scroll=0;
 }
-function pieceCard(p){
-  const clay=clayById(p.clayId);
-  const glazes=[...new Set((p.pins||[]).flatMap(pn=>(pn.layers||[]).map(l=>{
-    const m=matById(l.materialId); return m&&m.name;
-  })).filter(Boolean))];
-  const dateStr=fmtStamp(pieceDate(p));
-  return '<button class="card pcard" data-a="open-piece" data-id="'+p.id+'" style="display:flex;width:100%;text-align:left">'+
-    '<span class="ph"'+(p.photos&&p.photos[0]?' data-img="'+p.photos[0]+'"':'')+'></span>'+
+const galleryIcons={
+  down:navIcon(['M5 9l7 7 7-7']),
+  grid:navIcon(['M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1Z','M9 3v18M15 3v18M3 9h18M3 15h18']),
+  rows:navIcon(['M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1Z','M3 9h18M3 15h18']),
+  search:navIcon(['M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0','M16 16l5 5'])
+};
+function glazesOn(p){
+  const names=(p.pins||[]).flatMap(pin=>(pin.layers||[]).map(l=>matById(l.materialId)?.name));
+  return [...new Set(names.filter(Boolean))];
+}
+function visiblePieces(){
+  const q=nameKey(S.q);
+  const items=S.pieces.filter(p=>{
+    if(gallery.subset&&!gallery.subset.has(p.id)) return false;
+    if(gallery.clay&&p.clayId!==gallery.clay) return false;
+    if(!q) return true;
+    const c=clayById(p.clayId);
+    return [pieceTitle(p),p.notes,stageOf(p.stage),c?.name,c?.type,...glazesOn(p)]
+      .some(v=>nameKey(v).includes(q));
+  });
+  return gallery.oldest?items.reverse():items;
+}
+function pieceFilters(){
+  const clays=[{v:'',l:'All clay'},...S.clays.map(c=>({v:c.id,l:c.name}))];
+  const order=[{v:'new',l:'Newest first'},{v:'old',l:'Oldest first'}];
+  sheet('Filter & sort','<div class="porcelain-filter">'+
+    fld('Clay body','<select class="in" id="gallery-clay">'+opts(clays,gallery.clay)+'</select>')+
+    fld('Order','<select class="in" id="gallery-order">'+opts(order,gallery.oldest?'old':'new')+'</select>')+
+    '<button class="btn" data-a="gallery-apply">Show pieces</button>'+
+    '<button class="btn sec" data-a="gallery-reset">Reset filters</button></div>');
+}
+function galleryBar(list){
+  if(gallery.selection){
+    const n=gallery.selection.size;
+    return '<span class="selected" aria-live="polite">'+(n?n+' selected':'Select pieces')+'</span>'+
+      '<button class="viewsel" data-a="gallery-show"'+(n?'':' disabled')+'>View selected →</button>';
+  }
+  if(gallery.search) return '<input class="search" type="search" data-a="q" aria-label="Search pieces" placeholder="Piece, glaze or clay" value="'+esc(S.q)+'">'+
+    '<button data-a="gallery-search">Cancel</button>';
+  const filter=clayById(gallery.clay);
+  const left=gallery.subset?'<button class="left" data-a="gallery-reset">‹ All pieces</button>':
+    '<button class="left" data-a="gallery-filter" aria-haspopup="dialog"><span>'+
+      esc(filter?filter.name:gallery.oldest?'Oldest first':'All pieces')+'</span>'+galleryIcons.down+'</button>';
+  return left+['grid','rows'].map(v=>'<button aria-label="'+(v==='grid'?'Photo grid':'Catalog')+'" aria-pressed="'+(gallery.view===v)+'" data-a="gallery-view" data-v="'+v+'">'+galleryIcons[v]+'</button>').join('')+
+    '<button data-a="gallery-search" aria-label="Search pieces">'+galleryIcons.search+'</button>';
+}
+function galleryItem(p){
+  const active=gallery.selection?.has(p.id);
+  const attrs=' data-a="'+(gallery.selection?'gallery-pick':'open-piece')+'" data-id="'+esc(p.id)+'"'+
+    (gallery.selection?' aria-pressed="'+active+'"':'');
+  if(gallery.view==='rows') return pieceCard(p,attrs);
+  const photo=p.photos?.[0],title=esc(pieceTitle(p));
+  return '<button class="cell'+(active?' sel':'')+'"'+attrs+' aria-label="'+title+'">'+
+    (photo?'<img data-img="'+esc(photo)+'" alt="">':'<span class="placeholder">'+title+'</span>')+
+    (active?'<span class="ck" aria-hidden="true">&#10003;</span>':'')+'</button>';
+}
+function viewPieces(){
+  const list=visiblePieces(),sel=gallery.selection;
+  const all=sel&&sel.size===list.length;
+  const actions=sel?
+    '<button class="editpill" data-a="gallery-all">'+(all?'None':'All')+'</button>'+
+    '<button class="cancel-selection" data-a="gallery-select" aria-label="Cancel selection">×</button>':
+    (list.length?'<button class="editpill" data-a="gallery-select">Select</button>':'')+
+    '<button class="iconbtn" data-a="piece-new" aria-label="New piece">+</button>';
+  const head='<div class="hdr"><div style="flex:1"><h1>Pieces</h1><div class="sub">'+list.length+'</div></div>'+
+    actions+'</div><div class="piecebar">'+galleryBar(list)+'</div>';
+  if(!list.length) return head+'<div class="empty">'+(S.pieces.length?
+    '<b>No matches</b>Try a different search or filter.':
+    '<b>No pieces yet</b>Tap + to add a photo. Open the piece to mark your glazes.')+'</div>';
+  return head+'<div class="'+(gallery.view==='grid'?'grid pieces-grid':'piece-list')+'">'+
+    list.map(galleryItem).join('')+'</div>';
+}
+function pieceCard(p,attrs){
+  const clay=clayById(p.clayId),glazes=glazesOn(p),dateStr=fmtStamp(pieceDate(p));
+  const meta=[has(p.name)&&clay?clay.name:null,dateStr].filter(Boolean).join(' · ');
+  return '<button class="card pcard"'+attrs+' style="display:flex;width:100%;text-align:left">'+
+    '<span class="ph"'+(p.photos?.[0]?' data-img="'+esc(p.photos[0])+'"':'')+'></span>'+
     '<span class="bd"><h3>'+esc(pieceTitle(p))+'</h3>'+
-    (has(p.name)&&clay?'<span class="mt" style="display:block">'+esc(clay.name)+'</span>':'')+
+    (meta?'<span class="mt" style="display:block">'+esc(meta)+'</span>':'')+
     (glazes.length?'<span class="mt" style="display:block;margin-top:2px">'+esc(glazes.join(' · '))+'</span>':'')+
-    (dateStr?'<span class="mt" style="display:block;margin-top:2px">'+esc(dateStr)+'</span>':'')+
     '</span></button>';
 }
 function viewPiece(p){
@@ -1210,7 +1352,7 @@ function viewBackup(){
     '<button class="btn sec" data-a="import">Choose backup file</button>'+
     '<div class="sect">Sample data</div>'+
     '<div style="color:var(--fg2);font-size:14px;line-height:1.55;margin-bottom:11px">'+
-      'Fills the app with a few fake glazes and pieces so you can see how it works. Safe to load and then wipe.</div>'+
+      'Fills the app with a few fake glazes and pieces so you can see how it works. Erase everything also removes your own records.</div>'+
     '<button class="btn sec" data-a="seed">Load sample data</button>'+
     '<div style="height:10px"></div>'+
     '<button class="btn dgr" data-a="wipe">Erase everything</button>'+
@@ -1841,6 +1983,38 @@ document.addEventListener('click',async ev=>{
       await dbDel('clays',id); await loadAll(); back(); toast('Deleted'); break;
 
     /* pieces */
+    case 'gallery-view':
+      gallery.view=el.dataset.v; render(); break;
+    case 'gallery-search':
+      gallery.search=!gallery.search; S.q=''; render();
+      if(gallery.search) document.querySelector('.piecebar .search')?.focus();
+      break;
+    case 'gallery-filter': pieceFilters(); break;
+    case 'gallery-apply':
+      gallery.clay=document.getElementById('gallery-clay').value;
+      gallery.oldest=document.getElementById('gallery-order').value==='old';
+      closeSheet(); render(); break;
+    case 'gallery-reset':
+      clearPieceFilters(); S.q=''; closeSheet(); render(); break;
+    case 'gallery-select':
+      gallery.selection=gallery.selection?null:new Set(); render(); break;
+    case 'gallery-all': {
+      const shown=visiblePieces();
+      gallery.selection=new Set(gallery.selection.size===shown.length?[]:shown.map(p=>p.id));
+      render(); break;
+    }
+    case 'gallery-pick':
+      if(gallery.selection){
+        if(gallery.selection.has(id)) gallery.selection.delete(id); else gallery.selection.add(id);
+        render();
+      }
+      break;
+    case 'gallery-show':
+      if(gallery.selection?.size){
+        gallery.subset=gallery.selection; gallery.selection=null; gallery.search=false;
+        S.q=''; gallery.clay=''; render();
+      }
+      break;
     case 'piece-new': {
       /* photo-first: the piece exists once the photo lands; everything else is optional */
       closeSheet();
@@ -1850,10 +2024,10 @@ document.addEventListener('click',async ev=>{
       const takens=ids.map(x=>importTaken[x]).filter(Boolean);
       await dbPut('pieces',{id:pid,name:'',clayId:'',stage:'Thrown',notes:'',photos:ids,pins:[],
         created:Date.now(),taken:takens.length?Math.min.apply(null,takens):null,updated:Date.now()});
-      await loadAll(); open('piece',pid); toast('Piece added');
+      clearPieceFilters(); S.q=''; await loadAll(); open('piece',pid); toast('Piece added');
       break;
     }
-    case 'open-piece': open('piece',id); break;
+    case 'open-piece': gallery.scroll=window.scrollY; open('piece',id); break;
     case 'piece-edit': pieceForm(pieceById(id)); break;
     case 'piece-save': await pieceSave(); break;
     case 'piece-del':
@@ -2048,6 +2222,8 @@ document.addEventListener('keydown',e=>{
   if(document.getElementById('modal').innerHTML){ draft=null; closeSheet(); }
   else if(S.lightbox){ S.lightbox=null; renderLightbox(); }
   else if(S.route) back();
+  else if(S.tab==='pieces'&&gallery.selection){gallery.selection=null;render();}
+  else if(S.tab==='pieces'&&gallery.search){gallery.search=false;S.q='';render();}
 });
 
 /* ==================================================================

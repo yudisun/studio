@@ -8,69 +8,104 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Studio">
-<meta name="theme-color" content="#f7fafb">
-<meta name="studio-design" content="porcelain-6a">
-<link rel="manifest" href="manifest.webmanifest?v=moonjar-1">
+<meta name="theme-color" content="#fcfbf8">
+<meta name="studio-design" content="porcelain-cosmos">
+<link rel="manifest" href="manifest.webmanifest?v=porcelain-1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=moonjar-1">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=moonjar-1">
 <style>
 :root{
-  --bg:#f6efe6; --bg2:#ffffff; --bg3:#f0e4d2; --line:#e6d8c4;
-  --fg:#46372a; --fg2:#7d6c58; --fg3:#a5937d;
-  --accent:#2e5c44; --accent-fg:#ffffff; --danger:#b0503c;
-  --r:20px; --tap:48px;
+  --bg:#fcfbf8; --bg2:#fff; --bg3:#f1f0eb; --line:#e8e6e1;
+  --fg:#252521; --fg2:#53534e; --fg3:#71716b;
+  --accent:var(--fg); --accent-fg:#fff; --danger:#a5463b;
+  --r:5px; --tap:44px;
   --safe-b:env(safe-area-inset-bottom,0px);
   --safe-t:env(safe-area-inset-top,0px);
+  --nav-pad:max(17px,var(--safe-b));
+  --dock:calc(50px + var(--nav-pad));
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
 body{
   background:var(--bg); color:var(--fg);
-  font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  font:400 13px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
   overscroll-behavior-y:none;
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 a{color:var(--accent)}
 
-/* ---------- layout ---------- */
-#app{padding:calc(var(--safe-t) + 8px) 0 calc(84px + var(--safe-b));min-height:100%}
-.hdr{display:flex;align-items:center;gap:10px;padding:6px 16px 10px}
-.hdr h1{font-size:26px;line-height:1.1;margin:0;font-weight:650;letter-spacing:-.02em;flex:1}
-.hdr .sub{font-size:13px;color:var(--fg3);margin-top:2px}
+/* Porcelain */
+#app{min-height:100%;padding:var(--safe-t) 0 calc(var(--dock) + 32px)}
+.hdr{display:flex;align-items:center;gap:7px;padding:4px 16px 14px}
+.hdr h1{margin:0;font-size:20px;line-height:24px;letter-spacing:-.65px;font-weight:500;overflow-wrap:anywhere}
+.hdr .sub{font-size:11px;line-height:16px;color:var(--fg3)}
+.hdr>div{min-width:0}
+#app>.hdr:first-child{height:48px;padding:0 6px 0 16px}
+#app>.hdr:first-child>div{display:flex;align-items:baseline;gap:7px}
 .wrap{padding:0 16px}
-.iconbtn{width:42px;height:42px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;font-size:19px;flex:none}
-.backbtn{display:flex;align-items:center;gap:4px;color:var(--accent);font-size:16px;padding:8px 16px 4px;min-height:40px}
-.editpill{background:var(--bg3);color:var(--fg);font-weight:750;font-size:12px;flex:none;
-  letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:12px 18px;min-height:42px}
+.iconbtn,.cancel-selection{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;font-size:20px}
+.hdr .iconbtn svg,.hdr .cancel-selection svg{width:19px;height:19px}
+.backbtn,.editpill{font-size:13px;font-weight:400;min-height:44px;min-width:44px}
+.editpill{padding:0 5px}
+.backbtn{display:flex;align-items:center;gap:5px;padding:0 16px;color:var(--fg2)}
+.backbtn svg{width:15px;height:15px}
+button svg{display:block;flex-shrink:0;pointer-events:none}
+button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
 
-/* ---------- tabs ---------- */
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
-  background:rgba(246,239,230,.93);backdrop-filter:blur(16px);
-  border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
-#tabs button{flex:1;padding:9px 0 7px;display:flex;flex-direction:column;align-items:center;gap:3px;
-  color:var(--fg2);font-size:10.5px;letter-spacing:.02em;min-height:56px;justify-content:center}
-#tabs button .ic{display:block;width:24px;height:24px;line-height:1}
-#tabs button .ic svg{display:block;width:24px;height:24px}
-#tabs button[aria-current="true"]{color:var(--fg);font-weight:650}
+/* 67px at rest. Only the safe area below the controls grows on an iPhone. */
+#tabs{position:fixed;inset:auto 0 0;z-index:40;display:flex;isolation:isolate;
+  height:var(--dock);padding:3px 8px var(--nav-pad)}
+#tabs:before,#tabs:after{content:"";position:absolute;inset:-21px 0 0;z-index:-1;pointer-events:none}
+#tabs:before{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  -webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.2) 12px,#000 48px);
+  mask-image:linear-gradient(transparent,rgba(0,0,0,.2) 12px,#000 48px)}
+#tabs:after{background:linear-gradient(to bottom,
+  rgba(242,239,233,0),rgba(242,239,233,.055) 8px,rgba(242,239,233,.25) 16px,
+  rgba(242,239,233,.61) 25.5px,rgba(242,239,233,.89) 34.3px,
+  rgba(242,239,233,.98) 42.2px,#f2efe9 51px)}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:44px;color:#666661;font-size:8px;line-height:12px;font-weight:400}
+#tabs button svg{width:16px;height:16px}
+#tabs button[aria-current="true"]{color:var(--fg)}
+#tabs button:last-child svg{stroke-linecap:square;stroke-linejoin:miter}
+
+
 
 /* ---------- generic bits ---------- */
-.search{width:100%;background:var(--bg3);border:1px solid transparent;border-radius:999px;
-  padding:11px 18px;margin:0 0 12px;min-height:var(--tap)}
-.search::placeholder{color:var(--fg3)}
+.piecebar{display:flex;align-items:center;min-height:44px;padding:0 6px 0 16px;margin-bottom:8px}
+.piecebar button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
+  font-size:12px;line-height:16px;position:relative}
+.piecebar svg{width:19px;height:19px;position:relative}
+.piecebar .left{margin-right:auto;justify-content:start;gap:4px;padding-right:4px}
+.piecebar .left span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(125px,38vw)}
+.piecebar .left svg{width:12px;height:12px}
+.piecebar button[aria-pressed=false]{color:var(--fg3)}
+.piecebar button[aria-pressed=true]:before{content:"";position:absolute;inset:7px 5px;background:var(--bg3);border-radius:6px}
+.piecebar .search{flex:1;width:100%;min-width:0;height:44px;font:inherit;font-size:14px;line-height:20px;
+  border:0;background:transparent;padding:5px 0;margin:0 7px;border-radius:0;appearance:none;-webkit-appearance:none}
+.piecebar>svg{width:17px;height:17px;color:var(--fg3)}
+.piecebar .search::placeholder{color:var(--fg3)}
+.piecebar .search::-webkit-search-cancel-button{appearance:none;-webkit-appearance:none;width:24px;height:24px;cursor:pointer;
+  background:linear-gradient(45deg,transparent 45%,var(--fg3) 46% 54%,transparent 55%) center/9px 9px no-repeat,
+  linear-gradient(-45deg,transparent 45%,var(--fg3) 46% 54%,transparent 55%) center/9px 9px no-repeat}
+.piecebar .search:focus{outline:none;box-shadow:none}
+.piecebar .search:focus-visible{outline:1px solid var(--fg3);outline-offset:-1px}
+.piecebar .selected{margin-right:auto;font-size:12px}
+.piecebar .viewsel{padding:0 10px}
+.piecebar .viewsel:disabled{opacity:.42}
+@media(pointer:coarse){.piecebar .search{font-size:16px}.piecebar .search:focus{outline:none}}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:8px 16px;border-radius:999px;background:var(--bg3);border:1px solid transparent;
   font-size:13.5px;color:var(--fg2);white-space:nowrap;min-height:38px}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:650}
-.empty{text-align:center;color:var(--fg3);padding:56px 32px;font-size:14.5px;line-height:1.6}
-.empty b{display:block;color:var(--fg2);font-size:16px;margin-bottom:6px;font-weight:600}
-.fab{position:fixed;right:16px;bottom:calc(74px + var(--safe-b));z-index:35;
-  width:58px;height:58px;border-radius:50%;background:var(--accent);color:var(--accent-fg);
-  font-size:29px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(70,55,42,.28)}
-.sect{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg3);
-  margin:22px 0 9px;font-weight:650}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.empty{text-align:center;color:var(--fg3);padding:40px 22px;font-size:13px;line-height:1.55}
+.empty b{display:block;color:var(--fg);font-weight:500;margin-bottom:4px}
+.sect{font-size:13px;color:var(--fg);margin:20px 0 7px;font-weight:500}
+.card{overflow:hidden;margin-bottom:10px}
+
 .row{display:flex;align-items:center;gap:12px;padding:13px;min-height:var(--tap);width:100%;text-align:left}
 .row .grow{flex:1;min-width:0}
 .row .nm{display:block;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -80,23 +115,46 @@ a{color:var(--accent)}
   background-size:cover;background-position:center}
 .tag{display:inline-block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:650;
   padding:3px 7px;border-radius:6px;background:var(--bg3);color:var(--fg2);border:1px solid var(--line)}
-.btn{display:block;width:100%;background:var(--accent);color:var(--accent-fg);font-weight:750;
-  font-size:14px;text-transform:uppercase;letter-spacing:.07em;
-  border-radius:999px;padding:16px;text-align:center;min-height:var(--tap)}
-.btn.sec{background:var(--bg3);color:var(--fg)}
-.btn.dgr{background:none;color:var(--danger);border:1px solid var(--line)}
-.note{color:var(--fg2);font-size:14.5px;white-space:pre-wrap}
+.btn{display:block;width:100%;background:var(--accent);color:var(--accent-fg);font-size:13px;
+  line-height:18px;border:4px solid transparent;background-clip:padding-box;border-width:4px 0;
+  border-radius:22px;padding:9px 14px;min-height:44px;text-align:center}
+.btn.sec{background-color:var(--bg3);color:var(--fg)}
+.btn svg{width:18px;height:18px;margin:auto}
+.btn.dgr{background:none;color:var(--danger)}
+.note{color:var(--fg2);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.porcelain-filter .btn.sec{background:none;color:var(--fg3);font-size:12px}
+.porcelain-filter .btn+.btn{margin-top:2px}
+.porcelain-filter .pick{display:block;text-align:left;width:100%;min-height:44px;margin-bottom:12px;
+  color:var(--fg);border-bottom:1px solid var(--line);font-size:13px}
+.settings{padding:0 17px}
+.settings button{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);
+  padding:16px 0;width:100%;text-align:left}
+.settings svg{width:19px;height:19px}
+.settings svg:last-child{margin-left:auto}
+.settings-note{font-size:12px;line-height:1.6;color:var(--fg2);margin:14px 0}
+.grid,.library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:0 16px}
+.grid .cell,.library .tile{position:relative;display:block;aspect-ratio:1;width:100%;min-width:0;overflow:hidden;
+  border-radius:5px;background:var(--bg3) center/cover no-repeat}
+.grid .cell img,.library .tile img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.grid .cell .placeholder{position:absolute;inset:0;padding:8px;display:grid;place-items:center;overflow-wrap:anywhere}
+.library{gap:18px 12px;padding:0 17px}
+.library.references{row-gap:15px}
+.library button{text-align:left;align-self:start;min-width:0;position:relative}
+.library .tile{margin-bottom:7px}
+.library .name,.library .meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library .name{font-size:13px;line-height:18px;font-weight:500}
+.library .meta{font-size:11px;line-height:16px;color:var(--fg3)}
+@media(min-width:740px){
+  #app,#tabs,.selbar{max-width:740px;margin-inline:auto}
+  .sheet{width:100%;max-width:610px;margin-inline:auto}
+}
 
-/* ---------- inspo grid ---------- */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 3px}
-.grid .cell{position:relative;padding-top:100%;background:var(--bg3);overflow:hidden}
-.grid .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .lightbox{position:fixed;inset:0;z-index:60;background:#000}
 .lightbox .lbtop{position:absolute;top:0;left:0;right:0;z-index:2;
   display:flex;align-items:center;justify-content:space-between;
   padding:calc(var(--safe-t) + 10px) 12px 14px;
   color:#fff;background:linear-gradient(#000c,#0000)}
-.lbcount{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;color:#b9b1a5}
+.lbcount{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;color:#dbdad4}
 .lbmenu{position:absolute;top:calc(var(--safe-t) + 62px);right:12px;z-index:3;
   background:rgba(28,28,28,.97);border-radius:14px;overflow:hidden;min-width:170px;
   box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -120,19 +178,17 @@ a{color:var(--accent)}
 .lbtags{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;align-items:center;scrollbar-width:none}
 .lbtags::-webkit-scrollbar{display:none}
 .lbtags .chip{flex:none;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;min-height:38px}
-.lbtags .chip[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:650}
-.grid .cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.grid .cell.sel img{opacity:.55}
-.grid .cell .ck{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;z-index:2;
-  background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;
-  box-shadow:0 0 0 2px #fff}
-.selbar{position:fixed;left:0;right:0;bottom:calc(56px + var(--safe-b));z-index:38;
-  display:flex;align-items:center;gap:10px;padding:10px 16px;
-  background:var(--bg2);border-top:1px solid var(--line)}
-.selbar .sb{border-radius:999px;padding:11px 20px;font-size:12.5px;font-weight:750;
-  letter-spacing:.06em;text-transform:uppercase;min-height:44px}
-.selbar .sb.tag{background:var(--accent);color:var(--accent-fg)}
-.selbar .sb.del{color:var(--danger);border:1px solid var(--line)}
+.lbtags .chip[aria-pressed="true"]{background:var(--bg);color:var(--fg);font-weight:500}
+.grid .cell,.library button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sel img{opacity:.68}
+.ck{position:absolute;top:8px;right:8px;width:21px;height:21px;border-radius:50%;z-index:2;
+  background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:12px;box-shadow:0 0 0 1.5px var(--bg)}
+.selbar{position:fixed;left:0;right:0;bottom:var(--dock);z-index:42;
+  display:flex;align-items:center;gap:10px;padding:5px 16px;background:var(--bg)}
+.selbar .sb{font-size:13px;font-weight:400;text-transform:none;min-height:44px;padding:0 10px}
+.selbar .sb.del{color:var(--danger)}
+.selbar .sb.tag{color:var(--fg);background:transparent;border:none}
+#app:has(.selbar){padding-bottom:calc(var(--dock) + 82px)}
 .lbnav{position:absolute;top:0;bottom:0;width:34%;z-index:1}
 .lbnav.l{left:0}.lbnav.r{right:0}
 .lightbox .iconbtn{background:rgba(255,255,255,.16);color:#fff}
@@ -140,14 +196,15 @@ a{color:var(--accent)}
   letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:11px 16px;min-height:40px}
 
 /* ---------- piece cards ---------- */
-.pcard{display:flex;gap:0;align-items:stretch}
-.pcard .ph{width:128px;min-height:112px;flex:none;background:var(--bg3) center/cover no-repeat}
-.pcard .bd{flex:1;padding:13px;min-width:0}
-.pcard h3{margin:0 0 3px;font-size:16.5px;font-weight:600}
-.pcard .mt{font-size:13px;color:var(--fg3)}
-.stage{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;letter-spacing:.04em;
-  text-transform:uppercase;padding:4px 8px;border-radius:6px;margin-top:8px}
-.stage i{width:6px;height:6px;border-radius:50%;background:currentColor;font-style:normal}
+.piece-list{padding:0 16px}
+.pcard{display:flex;align-items:center;width:100%;text-align:left;gap:14px;margin:0;padding:0 0 15px}
+.pcard .ph{width:72px;height:72px;border-radius:5px;flex:none;background:var(--bg3) center/cover no-repeat}
+.pcard .bd{flex:1;min-width:0;overflow-wrap:anywhere}
+.pcard h3{margin:0 0 1px;font-size:13px;line-height:18px;font-weight:500}
+.pcard .mt{display:block;font-size:11px;line-height:16px;color:var(--fg3)}
+.pcard svg{width:13px;height:13px;color:var(--fg3)}
+.pcard[aria-pressed=true] .ph{box-shadow:0 0 0 2px var(--fg)}
+
 
 /* ---------- photo + pins ---------- */
 .photostage{position:relative;background:var(--bg3);border-radius:var(--r);overflow:hidden;
@@ -164,10 +221,10 @@ a{color:var(--accent)}
 .pin::after{content:"";position:absolute;inset:-13px} /* 48px tap target behind a 22px marker */
 .strip{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
-.strip .th{width:62px;height:62px;flex:none;border-radius:10px;background:var(--bg3) center/cover no-repeat;
+.strip .th{width:62px;height:62px;flex:none;border-radius:var(--r);background:var(--bg3) center/cover no-repeat;
   border:2px solid transparent}
 .strip .th[aria-current="true"]{border-color:var(--accent)}
-.strip .add{width:62px;height:62px;flex:none;border-radius:10px;border:1px dashed var(--line);
+.strip .add{width:62px;height:62px;flex:none;border-radius:var(--r);border:1px dashed var(--line);
   display:grid;place-items:center;font-size:22px;color:var(--fg3)}
 .thw{position:relative;flex:none}
 .thx{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;z-index:2;
@@ -180,37 +237,42 @@ a{color:var(--accent)}
 .hintbar{background:var(--accent);color:var(--accent-fg);font-size:13.5px;font-weight:600;
   padding:10px 14px;border-radius:10px;margin:10px 0;display:flex;align-items:center;gap:10px}
 .hintbar button{margin-left:auto;font-weight:700;text-decoration:underline}
-.pinrow{display:flex;gap:11px;padding:12px 13px;align-items:flex-start;width:100%;text-align:left;
+.pinrow{display:flex;gap:11px;padding:10px 0;align-items:flex-start;width:100%;text-align:left;overflow-wrap:anywhere;
   border-bottom:1px solid var(--line)}
 .card .pinrow:last-child{border-bottom:0}
 .pinrow.spot{padding-left:26px;background:var(--bg);align-items:center}
 .pinrow.spot .swatch{width:34px;height:34px}
 .pinrow .num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-fg);
   font-size:12px;font-weight:750;display:grid;place-items:center;flex:none;margin-top:1px}
-.pinrow .mt{display:block;font-size:12.5px;color:var(--fg3);margin-top:3px}
-.layers{font-size:14.5px;line-height:1.5}
+.pinrow .mt{display:block;font-size:11px;color:var(--fg3);margin-top:3px}
+.layers{font-size:13px;line-height:1.5}
 .layers .sep{color:var(--fg3);padding:0 3px}
-.infogrid{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:14.5px;padding:13px}
-.infogrid dt{color:var(--fg3);font-size:13px}
-.infogrid dd{margin:0}
+.infogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px 14px;font-size:13px;
+  padding:0;margin:6px 0 15px;overflow-wrap:anywhere}
+.infogrid dt{color:var(--fg3)}
+.infogrid dd{margin:0;text-align:right}
+.wrap .card>.note{padding:0!important;margin:6px 0 15px}
 
 /* ---------- modal / sheet ---------- */
 #modal:empty{display:none}
 #modal{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;justify-content:flex-end;
-  background:rgba(70,52,36,.42);backdrop-filter:blur(3px)}
-.sheet{background:var(--bg2);border-radius:24px 24px 0 0;max-height:92vh;display:flex;flex-direction:column;
-  border-top:1px solid var(--line);animation:up .22s ease-out}
+  background:rgba(37,37,33,.28);backdrop-filter:blur(3px)}
+.sheet{background:var(--bg);border-radius:18px 18px 0 0;max-height:92vh;max-height:92dvh;
+  display:flex;flex-direction:column;animation:up .19s ease-out}
 @keyframes up{from{transform:translateY(22px);opacity:.4}}
-.sheet .sh{display:flex;align-items:center;gap:12px;padding:15px 16px 11px;border-bottom:1px solid var(--line)}
-.sheet .sh h2{flex:1;margin:0;font-size:17.5px;font-weight:650}
-.sheet .sb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(18px + var(--safe-b))}
-.sheet .sh button{color:var(--accent);font-weight:650;font-size:16px;padding:6px 2px;min-height:36px}
-label.f{display:block;margin-bottom:13px}
-label.f>span{display:block;font-size:12.5px;color:var(--fg3);margin-bottom:5px;font-weight:600;letter-spacing:.02em}
-.in{width:100%;background:var(--bg);border:1px solid transparent;border-radius:14px;padding:12px 15px;
-  min-height:var(--tap);-webkit-appearance:none;appearance:none}
+.sheet .sh{display:flex;align-items:center;gap:8px;padding:6px 16px}
+.sheet .sh h2{flex:1;margin:0;font-size:17px;line-height:23px;font-weight:500;letter-spacing:-.3px;text-align:center}
+.sheet .sb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(18px + var(--safe-b))}
+.sheet .sh button{color:var(--accent);font-weight:400;font-size:13px;padding:6px 2px;min-width:52px;min-height:44px}
+.sheet .sh button:first-child{text-align:left}
+.sheet .sh button:last-child{text-align:right}
+label.f{display:block;margin-bottom:16px}
+label.f>span{display:block;font-size:12px;line-height:16px;color:var(--fg3);margin-bottom:6px}
+.in{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;
+  min-height:var(--tap);font-size:14px;-webkit-appearance:none;appearance:none}
+@media(pointer:coarse){.in,.lbnote{font-size:16px}}
 .in::placeholder{color:var(--fg3)}
-select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a5937d' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2371716b' stroke-width='1.3' fill='none'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
 textarea.in{min-height:92px;resize:vertical}
 input[type=color].in{padding:5px;height:var(--tap)}
@@ -244,98 +306,11 @@ input[type=color].in{padding:5px;height:var(--tap)}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(96px + var(--safe-b));z-index:90;
   background:var(--fg);color:var(--bg);padding:13px 16px;border-radius:12px;font-size:14.5px;
   font-weight:600;text-align:center;animation:up .2s}
-/* Compact Porcelain · Hot Foot. Controls keep their full touch targets. */
-:root{
- --bg:#f7fafb;--bg2:#fff;--bg3:#eaf0f3;--line:#dbe3e7;
- --fg:#152232;--fg2:#415162;--fg3:#5c6976;
- --accent:var(--fg);--accent-fg:white;--r:15px;
- --flare:#ff592e;--gold:#ffbe37;--blue:#1759d4;--jade:#609b88;
- --dock:76px;
-}
-body{font-family:"Helvetica Neue",-apple-system,BlinkMacSystemFont,Arial,sans-serif}
-#app{padding-top:var(--safe-t);padding-bottom:calc(var(--dock) + var(--safe-b) + 10px)}
-#app>.hdr:first-child{min-height:69px;gap:8px;padding:13px 10px 9px 15px}
-#app>.hdr:first-child::before{
- content:"";width:37px;height:37px;flex:none;border-radius:50%;
- background:var(--flare) url("data:image/webp;base64,UklGRggSAABXRUJQVlA4IPwRAACQQgCdASqQAJAAPhUIg0EhBRbRJwQAUS0AdgO9sKurIdx/Db9mf7v8otM/lP20/cf/BdM4VPq5/E/1v9u/8h8F/9V7APz1/t/cA/Rj+of2X9qP7h///l3/sH8A9137geoL+Jfz3+9/4P93vmj/wHqa/vnqAf17+p9YV6AH7HerN/tP+Z/lvgo/Y7/v/5D9//oG/mf9Z/3H56/IB6AHoAbNv9u8QfCf469j92a/qvQX+L/Yn85/cv3R/KTnd9239D/R/YC/Dv5J/X/yk/sX7a/Oh6R2c2gf4P/R+oF6ofL/8N/cP3G/xnpQf2noV9a/YA/lH9L/535Ze/3++8EX67/mv2R+AD+Zf3X/u/bN9J38P/2P8j/jf2z9mv53/cv+v/hfgC/ln9R/2H94/d7/Qf///3/ep6+P26///us/rr//2AARm3LdXVcvUjJNoYgE0qxE4x0VVH/eTCx/rPFlpnD76QmzdLEGS38AAZs6+FzIr6+95nG0PHPrYScnYQpwf44a9Nv0sfG2IWx11A7KqUISpAUiX8kydC55zf0qHYrnk1hBlWCYPwJsWNPM1KRZp1kFvFdVzKt+oLiJayfgNkn63TnBlw3EtublkiVG/EUUu2UFftQQZ+7H/ugXDj1JCzW8J8Fq5CvimI3QNWuy8+LWA7aggCsITwL97HE0its2Huie0w/LZbzRXjxYlUi3xzSw6qB/UWfFoThYr7AAAP7tZ0txaKsrvN/8u6bdqaHWmND//jmnsm/zOHlQiW10Od+R+NxFEWZHxWagksk9mFnmOFZFQLnrZ8JkrytydQFOyUJAA+gBXIIbOdT7rCZwQMulDShxrc0RoIxi7w+8ByI/qa/NZMVdFL3uVpRQ+KEsCrUZOQiem98fh9Mf8LzDRD/SHgqBpEddBylAD0cw8gMMTlAOIG+iMFV6KMxyYonDfX2GJ2tgOWxV6vxcT1w7W5SAXCkJ06u9z8DqT6qxOr2kuTkkMc9IwhP8uNGx4f5Y5auNQlYsKjzza4SjGAleBlsDPA8uIdDeo7BoaAMWNsbsNViLSntQEEdTG3HhNXo9WGXooIcneb2mLR2SNxh4EQWXsDyYeVk6DFO9vVUrSA1LQCDqWhOCX/p4HOXvKOatMlvl8IWJhC+V1pUEAUmfIHj3fu5YMSeuYjhcELTE6meCHBGdp+/epSzeQL2/wJfIcNoCwFqseIMFxvDuw8qfHJanorRd2R+LZoasEw/PSh/3eZqhrUK0Gak5z5UXCqKd2HfJl4FKyuXfD8x2txBd4szYTT1WiTBxhtw6Dzjo7qSk72ntJQWAhaGmfwp7hApOEMF0BoMuvxklvB5tFdV8b67jB0zf1d+zYBFwR9m1A29cRv/kOEziR2o2o1tq3CuEYbZtNWqs7HTrwGJZk/8Tf5NtmhCwbgouYbFONm1Z5b8hMefKb2MXDslOlYCAUwrWSsVDkw3SpnwlKo8MpPDHGoO7sR+TfgKNCt+FwD98C7IIwevuHHvzQzLrqSlOxwErmaNayMlJs01h6ovYjmxQJmc0lqict95pTMFMgSw2VA4k5eO4Jtc7NUd+zkcQ6lpI07Ddiun2RbfnlwqeLEkQFnRNebLQwi40cJhj690l8z7ymbI6+Q0989PEfAi279qIFp+J6C+5IzstiN2zPgk3OHf3LJLhp/xwbP5OMfVtCBw2Qwar0i/cUGeaevcmhXQGdigCrUZ//TUOnh5IQTslOWylVTLQDLdmgnINr+fywYumSZAlr/01221usHpa/75QQFAdB+AlTXhnDdESraGX7ueD76aStkuiwp0BokkVANG84PSiNV54FlU1VXAYx9gzKkqzAxPpDG0nq5zj3Ma9rZl8CV4a48a7mRLQd42F4X62O3jSFOneGsvJBAAVsXUGBHpKgI1GKjmUyoOikWaeFjfb/TqAXeZ5b7qdfa8uWO98aggX7Mt/tE60SDh+IB9q4qP2yfQKcCV7+mlkS9fOh+RhlWpMn1vRrfz2mgLTLxSSNWzfV22923gSPlbbawqd7pkTrtvOcEPdVItxzLQ+76prJqJMRM+yR8+QYr/Oe3FJngsOLM6D0N9jfsL60KB3kJ1zMS0t673LRWekkJKP8gp4kSRyloWFuSMXxnEvKQtaWI8+jV3TjdHWDizHkwJpuKleVQhEf2VD/mk7jT+DNf0KBLeslLt5XG8J95+o+lhBvSo6p3xOo7D3h8b9BpXgrLkjeZe+v9nGZVOVpve6FItFl0v7LBOEemD0X+Djd4w7Ot6CLvF5UQuX9XCrP8NEspDkdw+Cz1jcMCow4Di761SbnyiIpGSOrRvHOqDvN2e2wXNv6u4n55oEaDOD3pj7DUNgdM81Kw1YNyu1kZhnRgypfmf99e6+KQzikVMvP5p/D1p51hrMnTW6GYdu4XHiDGPr9bpB41xoj7wJ8n6+s/n/OEj6PAg8VrRn/LQVv4I0Ah+DpHPECf/dTlEUlgaohINlzyZOZF3JwGKAZnzYJKc68ySpW/ksssKAEcn9BoPeK0gWIe4p1RfkWvkN/qP5YV3S9Bh4+Cezf9hed88OB5xebhYB7kziu9IFWO+0P4kemNIAz2TWLXOxoPUwDcyVTefRkt+2oT6RoMMnS1L2kQ/+kVVendvaq3oO9B7qfdsr9Ew8GAEOtnmTNnTBxWHy4dJ/ieAS6dR3OYzDq7PbZV9rItI/MH0VOGfOLzpyEX+TGSSmm3jNoPUzayQUQ4mZ1vK/f1yoYjaYaHMvbSzcnq19ePDSq0r9m4nAGdsQvDAv/kO9bibYab5/ni3NO7LthzebtRECH8ugnblnqtocHfiWp8/nn4D5IDEfyzwmzJ83PfeKXkczClbzrnJ7dD+Zc9H4Fg3uu3owOY/jq9JzCehpZf4L+I2wZmJa5OUkR1XoWlaKP53WBQczPO0N4ntrSOE7uiy5am2ghMEt60x07tzvAUgXDR+P/6iUrfofoTrWc02jyFamzMcu32qBbI56HAsmSLxoaFKlD1ErbOYA6lK2KiiqsZbsqxKqgzgj8S0PIvRFK7YGPw3VwX0qVhEsHAV/T3itOE6lf9/pfDtY3IeXvn1gEukjUhno4NMUk1Yrj/RrpZSskE5ffUn6UeOqqixQ47DIVBAlvaEFfhR7hV+RrrA4Gt3id9JmkE9wB6EaVtwGR6hNqGTiPbQMhot3xNP7/22wMHc6ZrSIVuYkZVbTnlIZ6MIz7fKDMPIbaCHf6F6wu4sapBLjW6PzhDA/1gH3TQkR3Hirn9f+d4SLzgM7/ymPff+TZcopq+57ENNBbljqPq5tVRRG+JeQr4rL6v0J6pNTbR/l+bKbNTQg8OwyZOwg5DWNO722b/1iDYp/DRRFwkL8LkySS8UgNSs0CM02BffiY+pUOqRwOsLEj02AAhY5V9nkIa/xR+V1jhSO9gkr2W08ShcIq18uS5Gt2X8HF0t8jmwE8koDRKPx33h4rkTtaYnDs0o8CD2AQsCftnYbdgaLB4WL2vdzJtoVUv8I2FZg/oXDKoKgMUUzj7ggNX/5orpD1hTCCNHGQ4gm5hOEslcwZKUjF/FZNlbwG7g8U46l7ElhAnwzJ8MmT75uYO8NX6bvVQyU/vvQFEDkwqq81X0LpYLYrEyb07LljDPlEm89gCf/P/+jnV+UPFhP7CDl2rw/tNXFjU6it3Uoyr7oCwdYtAf/+0LXJLLzWNYyjCI/U1/f4JwLhH7/jdX9C9KEuge2xR2fYMUgIw0s4EgzD3w9uINH8slKClRGOLB8WKiibQPMzH7lql2X1HViy+HL0xlfesv56wH9WQzzfTQYKbUBWPlQweL0E4UtXPp3OUgxNdMrOOMZFP9chM4UgTlkSebh0BCI704oP/+WRTV+2vRQVMP9NQ/MP+/RdCd+6HMWkb6zA0ctv1/v9bH1ocJiYozVHmwy/JYVQP+dblJdR4UoCb/0sD59UM5+tYbiW8S4KW7wzkxyIfKS2zQfy6BCJAWGmiKXaMJSY5IiohDbXauMxwE7Lfa9hdrZSzZaL4elJqhA0heqeLMXljqTi7qGumEz9v38nbDXnsvFi8/PKq3yLM/+zYaNv88j7kQI3LoS95yq36XVN+0rsFlacwEC1jELezA6LWNBYVm2aRTYEliMOhcRwrhCWQFyRZS7p886tzRL1ravKI8ucVjJB2aNn3IBxpIclvnugJXmNERTSQDAA3/u5WLT2i2cHkt1E6R19Yg8sYP5nB8mogsDV5x1Hl+MbBjslGyJ+ml8d6U4HfHj2U+ZYibwh2M8kDWe6lb4gDPRzkoitoyRgzfeZmWQNvSnF8yQEavz9XJz/2Ze6JenXyDZgN20JmhjafRptAhpnHqVdh/mlIkkDs+ZksSi7Q7OflRGva4PodMrCMItp3bHhR+OM2YYdCI6TPZ3E3eo71RZS8vztFF7Gj2cOikf4/2DeYG7k21gPi8RlEdgzsJjvVVFMHENtWELDWgqkjQ9os36G6xt9CSDH7dSpzzg4oYKNOfB7fdyaEpKAym003G0FpXuHkudNf3RpDuek13R9kPon65lvdTjVY2uunN7mt2MtIVeH2GxTYmxMNzbfoOSJDfam5LYPxyJRItZrRa2/whrnQpZg1bUyBebTwuVVLtcsnYCiz4zwiMHwEE//64h0NqBLbIPiXzV+K0xL2Gm4/Hl9S/3UQV1JpiHNTXm3qQWhKcJqWmWQmJFOIJdhx7ZpEfWkrrQTHYjMthI+CzazpqmYywrY5T+RrGzCJ1K0IdPXxg0/WBlC4TR6YUVerRutjHWPFUUwZAkdqGgo38O87BSRdDwJ+iz64RemWTnGwd9/zdnHzIbO5lypDBztpMLh0LqxAN+zlwEu6CT0W1UO76WipBdk1QrU4V3hpJ0W5ygGzD4/yuTTr5k47o/hH7ShZEvV0sD8g9Cmzw/yxDJqYr3V4x4T+bqWbupAStOZodtsiC5SkvAg0crFHzeRSceqsQD9pehv0jwfshgfhGBtc5e/P1CE+AgJHa4AwqRE5NeZ0dihR/Zox3nSKiqygAB7/nPncye2iWSN/HuAD67kTwWISHZjlUNEKtAsTAOCovpN1Yu4XDLilEbn/nUFzOoqQZJ//LpJMnjuLhTWN2Iq1QiwtxSvNHSJkVy6ad9oOxVMMxsJoEAy6/elGHi5KTyk8oJJiFymlslXpNnLgdZ3T8jFqbNinK1ECnBgB1GfzPKoq3wWz1RJWtLODeoaoMXjApgf4rz8N9GrvCDnvM6Tvyi3KPGTdVadShgnaR25MKZY+++KLxwn7tep6irC1OM4jdD48BDRS2/XvPAa4jSEQbxNdiX3Ktgc81hLC1i3M6Mw78isXXYZGKdPIht7CKYRWLOmPgCkcOwVkm5c2akQkidkt5+s8+fwdfWEPZtq3wK1X7/5NJt+hJ1kVciRGau8ngdjjBPFe6uDWA7QEcFa9upqYBsYoJX8tdFKPfFR2Y+CtxuJqn9aNz+BkSNnJooRehfdTOzCsW5WwVM6qU4FwqeeEgOGE24KLlXdjI2OoVMBNJisO88SqtXoP6x/fW1tb8Wacmo5d38MHcvdvQ0kosgtn4gft5EVJV4Lz5vaOt10tb+eM4Xvk38HlqdQ79/WQhydfspxqWXtCNopsmxjd+bOPjn6itWQ+5G2jUOJl8y8KHNI0Dh28L14OghZTxeCWDdQCnCIe6y53o4q7Mx+/WOV4p0p0okAYuI8A3W0iqbgacMsLXFBLK/yu0obwocndgif9zrVg8onqWdqcdC+N3qXrcWPcO+rBoyG5xQzI99YTdBbHn0UnHNzNDtsP2pTOzk7XOf+J7kQZJKdlmotGWvRRyum37Xcz2MCsRT684lpxbrrKaaT5p2jEHgNK9/xt0c7NQKRNL9chkOgccL29z0HBVf0tnGWX73DBPzZck42YUls77GlzdI9TMGOCXB8UUcMUVQY9D2LRmjPGQO/+QePnUVSDU1XJfAHTDWIisGeTU9KLkCk3rE+7wt8kyGwIuHYBNI4DUbbD4VyKEtQBT2xQHY39PmYz6E+3jac4ifjVNPj9ioIrf3/vqpwAj7AvOqWiCs4RiZ6siTiIfyVQuqrCduqw/6MmOdOMqPnYRZujK+E0I7k+PWoeNkEI7/t0Kn4vkKjDLTNoOTxLzeK0GMToAAAA==") center/115% auto no-repeat
-}
-#app>.hdr:first-child>div:first-child{display:flex;align-items:center;gap:6px;min-width:0}
-#app>.hdr:first-child h1{font-size:clamp(23px,7vw,27px);line-height:1.15;letter-spacing:-.064em;font-weight:700;flex:none}
-#app>.hdr:first-child .sub{font-size:12px;line-height:1.2;color:var(--fg2);letter-spacing:-.02em;margin-top:3px}
-#app>.hdr:first-child .editpill{background:none;text-transform:none;font-size:13.5px;letter-spacing:-.02em;font-weight:560;padding:0 6px;min-height:44px;min-width:44px}
-#app>.hdr:first-child .iconbtn{position:relative;background:transparent;isolation:isolate;width:46px;height:46px;color:white;margin-left:0!important;font-size:0}
-#app>.hdr:first-child .iconbtn:before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--fg);z-index:-1}
-#app>.hdr:first-child .iconbtn:after{content:"";width:16px;height:16px;background:linear-gradient(white,white) center/100% 1.8px no-repeat,linear-gradient(white,white) center/1.8px 100% no-repeat}
-#app>.hdr:first-child .cancel-selection{width:46px;height:46px;background:var(--fg);color:white;border-radius:50%;font-size:22px;border:5px solid var(--bg)}
-#tabs{height:calc(var(--dock) + var(--safe-b));background:var(--bg);border:0;backdrop-filter:none;padding:14px 2.2% calc(var(--safe-b) + 7px)}
-#tabs button{font-size:11px;letter-spacing:-.015em;gap:4px;padding:0;color:var(--fg);font-weight:500;min-height:50px;isolation:isolate;position:relative}
-#tabs button .ic,#tabs button .ic svg{width:20px;height:20px}
-#tabs button[aria-current="true"]{font-weight:720;color:#13100e}
-#tabs button[aria-current="true"]:before,.piecebar button[aria-pressed=true]:before{
- content:"";position:absolute;inset:0 auto;width:min(64px,87%);background:var(--flare);z-index:-1;border-radius:9px;
- box-shadow:0 -3px var(--gold),0 -6px var(--blue),0 -9px var(--jade)
-}
-#tabs button[aria-current="true"] svg{stroke-width:2.35}
-.selbar{bottom:calc(var(--dock) + var(--safe-b))}
-#app:has(.selbar){padding-bottom:calc(var(--dock) + var(--safe-b) + 82px)}
-.piecebar{min-height:54px;display:flex;align-items:center;gap:1px;padding:0 8px 4px 15px}
-.piecebar button{display:inline-flex;position:relative;align-items:center;justify-content:center;min-height:46px;min-width:46px;font-weight:550;font-size:14px;letter-spacing:-.025em;isolation:isolate;gap:7px}
-.piecebar svg{width:19px;height:19px;stroke-width:1.9}
-.piecebar .left{margin-right:auto;min-width:0;justify-content:start;padding-right:4px}
-.piecebar .left span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45vw}
-.piecebar .left svg{width:15px;height:15px;flex:none}
-.piecebar button[aria-pressed=true]:before{inset:7px 6px 5px;width:auto;box-shadow:0 -2.5px var(--blue),0 -5px var(--gold)}
-.piecebar button[aria-pressed=true]{color:#14110f}
-.piecebar button[aria-pressed=true] svg{stroke-width:2.25}
-.piecebar .search{margin:0 6px 0 0;min-width:0;height:43px;min-height:43px;border-radius:12px;font-size:16px}
-.piecebar .viewsel{padding:0 14px;min-height:42px;border-radius:30px;background:var(--fg);color:#fff;margin-right:6px}
-.piecebar .viewsel:disabled{opacity:.42}
-.piecebar .selected{margin-right:auto;font-size:14px;font-weight:600}
-.grid{gap:4px;padding:0 5px}
-.grid .cell{border-radius:7px}
-.pieces-grid .cell{padding-top:104%}
-.pieces-grid .cell .placeholder{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;padding:5px;overflow-wrap:anywhere}
-.pieces-grid .cell .ck,.grid .cell .ck{top:auto;bottom:8px;right:8px;border-radius:5px;background:var(--flare);color:#111;font-weight:800;box-shadow:0 0 0 1.5px white;font-size:15px}
-.grid .cell.sel img{opacity:1}
-.pieces-grid .cell.sel{overflow:visible}
-.pieces-grid .cell.sel img,.pieces-grid .cell.sel .placeholder{inset:5% 4% 3%;width:92%;height:92%;border-radius:6px;box-shadow:0 0 0 2px var(--flare),0 -4px var(--gold),0 -7px var(--blue)}
-.pieces-grid .cell.sel .ck{bottom:10%;right:9%}
-.piece-list{padding:0 15px}
-.piece-list .pcard{align-items:center;background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding:9px 0;gap:13px}
-.piece-list .pcard .ph{width:65px;height:65px;min-height:0;border-radius:10px}
-.piece-list .pcard .bd{padding:0}
-.piece-list .pcard h3{letter-spacing:-.027em}
-.piece-list .pcard .mt{font-size:12px;overflow-wrap:anywhere}
-.piece-list .pcard[aria-pressed=true] .ph{box-shadow:0 0 0 2px var(--flare)}
-.piece-list .pcard[aria-pressed=true]:after{content:"✓";background:var(--flare);width:24px;line-height:24px;border-radius:6px;color:#15110c;text-align:center}
-.pin,.pinrow .num,.grid .cell .ck{background:var(--flare);color:#171410}
-.strip .th[aria-current=true],.photostage.pinning{border-color:var(--flare)}
-.pin.on{outline:2px solid white}
-.btn,.editpill,.selbar .sb{font-size:15px;font-weight:630;letter-spacing:-.015em;text-transform:none}
-.btn{border-radius:13px}
-#app .chips{padding-top:3px}
-.chip{min-height:39px;padding:7px 14px}
-#app .chips .chip[aria-pressed="true"]{background:var(--flare);color:#15110d;border-color:transparent}
-#app .swatch{border-radius:50%}
-#app .search{border-radius:13px}
-#app .row .nm,.hdr h1{letter-spacing:-.035em}
-.porcelain-filter .in{border:1px solid var(--line)}
-.porcelain-filter .btn{margin-top:8px}
-@media(max-width:355px){
- #app>.hdr:first-child{padding-left:12px;gap:6px}
- #app>.hdr:first-child::before{width:33px;height:33px}
- #app>.hdr:first-child .sub{font-size:11px}
- .piecebar{padding:0 5px 4px 12px}
- .piecebar button{min-width:44px}
- .piecebar .left span{max-width:39vw}
- .piecebar .left{gap:3px}
-}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<nav id="tabs"></nav>
+<nav id="tabs" aria-label="Studio tabs"></nav>
 <div id="modal"></div>
 <input type="file" id="filepick" accept="image/*" multiple hidden>
 <input type="file" id="jsonpick" accept="application/json,.json" hidden>
@@ -614,35 +589,42 @@ function opts(list,sel){
    render
    ================================================================== */
 /* Lucide icons, ISC license; see LUCIDE-LICENSE.txt. Kept inline for offline use. */
-function navIcon(paths,square=false){
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="'+(square?'square':'round')+'" stroke-linejoin="'+(square?'miter':'round')+'" aria-hidden="true" focusable="false">'+
+function navIcon(paths){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
     paths.map(d=>'<path d="'+d+'"/>').join('')+'</svg>';
 }
+const tabArt={
+ "feather":{
+  "outline":"M5 19v-5.3c0-1.42.55-2.77 1.57-3.79l5.69-5.69a5.32 5.32 0 0 1 7.52 7.52l-5.69 5.69A5.36 5.36 0 0 1 10.3 19H5ZM2.5 21.5 15.3 8.7",
+  "filled":"M4.2 18.67V13.7a6.16 6.16 0 0 1 1.8-4.36l5.69-5.69a6.12 6.12 0 0 1 8.66 8.66L14.66 18a6.16 6.16 0 0 1-4.36 1.8H5.33l-2.26 2.27a.8.8 0 0 1-1.14-1.14ZM6.46 16.34a.85.85 0 0 0 1.2 1.2l8.24-8.24a.85.85 0 0 0-1.2-1.2Z"
+ },
+ "paintbrush-vertical":{
+  "outline":"M6 12V3.25C6 2.56 6.56 2 7.25 2h9.5C17.44 2 18 2.56 18 3.25V12M10.25 2v3.8M5.2 12h13.6v1.65A2.35 2.35 0 0 1 16.45 16H15a1 1 0 0 0-1 1v3a2 2 0 0 1-4 0v-3a1 1 0 0 0-1-1H7.55a2.35 2.35 0 0 1-2.35-2.35Z",
+  "filled":"M5.2 11.18V3.25c0-1.13.92-2.05 2.05-2.05h2.13v4.36a.87.87 0 0 0 1.74 0V1.2h5.63c1.13 0 2.05.92 2.05 2.05v7.93ZM4.4 12.82h15.2v.83a3.15 3.15 0 0 1-3.15 3.15H15a.2.2 0 0 0-.2.2v3a2.8 2.8 0 0 1-5.6 0v-3a.2.2 0 0 0-.2-.2H7.55a3.15 3.15 0 0 1-3.15-3.15Z"
+ },
+ "amphora":{
+  "outline":"M8.8 2.1h6.4M9.8 2.1v5.2c0 .56-.23.98-.74 1.3C7.2 9.73 5.9 11.42 5.9 14.06c0 3.16 2.09 6.37 4.13 7.58.38.23.7.26 1.13.26h1.68c.43 0 .75-.03 1.13-.26 2.04-1.21 4.13-4.42 4.13-7.58 0-2.64-1.3-4.33-3.16-5.46-.51-.32-.74-.74-.74-1.3V2.1M9.8 5H8.1C5 5 4.78 8.66 7.9 9.5M14.2 5h1.7c3.1 0 3.32 3.66.2 4.5",
+  "filled":"M8.85 1.3h6.3a.8.8 0 0 1 0 1.6H15v1.3h.92c3.94 0 4.55 4.29 1.54 5.77a6.85 6.85 0 0 1 1.44 4.09c0 3.5-2.25 6.91-4.52 8.27-.47.28-.94.37-1.54.37h-1.68c-.6 0-1.07-.09-1.54-.37C7.35 20.97 5.1 17.56 5.1 14.06a6.85 6.85 0 0 1 1.44-4.09C3.53 8.49 4.14 4.2 8.08 4.2H9V2.9h-.15a.8.8 0 0 1 0-1.6ZM9 5.85h-.95c-1.98 0-2.11 2.23-.22 2.9l.9-.76c.18-.16.27-.38.27-.71Zm6 0v1.43c0 .33.09.55.27.71l.9.76c1.89-.67 1.76-2.9-.22-2.9Z"
+ },
+ "sliders-horizontal":{
+  "outline":"M2.5 7.4h10.3m4.6 0h4.1M12.8 4.6h4.6v5.6h-4.6ZM2.5 16.6h4.1m4.6 0h10.3M6.6 13.8h4.6v5.6H6.6Z",
+  "filled":"M1.7 6.5H12V3.8h6.2v2.7h4.1v1.8h-4.1V11H12V8.3H1.7ZM1.7 15.7h4.1V13H12v2.7h10.3v1.8H12v2.7H5.8v-2.7H1.7Z"
+ }
+};
 const TABS=[
-  {k:'inspo',ic:navIcon([
-    'M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z',
-    'M16 8 2 22','M17.5 15H9'
-  ]),label:'Inspo'},
-  {k:'materials',ic:navIcon([
-    'M10 2v2','M14 2v4','M17 2a1 1 0 0 1 1 1v9H6V3a1 1 0 0 1 1-1z',
-    'M6 12a1 1 0 0 0-1 1v1a2 2 0 0 0 2 2h2a1 1 0 0 1 1 1v2.9a2 2 0 1 0 4 0V17a1 1 0 0 1 1-1h2a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1'
-  ]),label:'Materials'},
-  {k:'pieces',ic:navIcon([
-    'M10 2v5.632c0 .424-.272.795-.653.982A6 6 0 0 0 6 14c.006 4 3 7 5 8',
-    'M10 5H8a2 2 0 0 0 0 4h.68',
-    'M14 2v5.632c0 .424.272.795.652.982A6 6 0 0 1 18 14c0 4-3 7-5 8',
-    'M14 5h2a2 2 0 0 1 0 4h-.68','M18 22H6','M9 2h6'
-  ]),label:'Pieces'},
-  {k:'backup',ic:navIcon([
-    'M10 5H3','M12 19H3','M14 3v4','M16 17v4','M21 12h-9',
-    'M21 19h-5','M21 5h-7','M8 10v4','M8 12H3'
-  ],true),label:'Settings'}
+  {k:'inspo',icon:'feather',label:'Inspo'},
+  {k:'materials',icon:'paintbrush-vertical',label:'Materials'},
+  {k:'pieces',icon:'amphora',label:'Pieces'},
+  {k:'backup',icon:'sliders-horizontal',label:'Settings'}
 ];
 function renderTabs(){
-  document.getElementById('tabs').innerHTML=TABS.map(t=>
-    '<button data-a="tab" data-k="'+t.k+'" aria-current="'+(S.tab===t.k)+'">'+
-    '<span class="ic">'+t.ic+'</span>'+t.label+'</button>').join('');
+  document.getElementById('tabs').innerHTML=TABS.map(t=>{
+    const active=S.tab===t.k, path=tabArt[t.icon];
+    const svg=active?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="'+path.filled+'"/></svg>':navIcon([path.outline]);
+    return '<button data-a="tab" data-k="'+t.k+'" aria-current="'+active+'">'+svg+t.label+'</button>';
+  }).join('');
 }
+
 function render(){
   const app=document.getElementById('app');
   let html='';
@@ -796,41 +778,61 @@ function allTags(){
   const s=new Set(); S.inspo.forEach(x=>(x.tags||[]).forEach(t=>s.add(t)));
   return [...s].sort();
 }
-function viewInspo(){
-  const tags=allTags();
-  const list=S.inspo.filter(x=>S.inspoTag==='All'||(x.tags||[]).includes(S.inspoTag));
-  const sel=S.inspoSel;
-  let h='<div class="hdr"><div style="flex:1"><h1>Inspo</h1>'+
-    '<div class="sub">'+(sel?sel.size+' selected':S.inspo.length)+'</div></div>'+
-    (S.inspo.length?'<button class="editpill" data-a="inspo-select">'+(sel?'Cancel':'Select')+'</button>':'')+
-    (sel?'':'<button class="iconbtn" data-a="inspo-add" aria-label="Add images" style="margin-left:8px">+</button>')+
-    '</div>';
-  if(tags.length){
-    h+='<div class="chips">'+['All'].concat(tags).map(t=>
-      '<button class="chip" data-a="inspo-tag" data-t="'+esc(t)+'" aria-pressed="'+(S.inspoTag===t)+'">'+
-      esc(t)+'</button>').join('')+'</div>';
-  }
-  if(!list.length){
-    h+='<div class="empty"><b>'+(S.inspo.length?'Nothing with that tag':'No images yet')+'</b>'+
-       (S.inspo.length?'Try another filter.':'Add photos of forms, surfaces, and glazes you want to chase.')+'</div>';
-  }else{
-    h+='<div class="grid">'+list.map((x,i)=>{
-      const on=sel&&sel.has(x.id);
-      return '<button class="cell'+(on?' sel':'')+'" data-a="inspo-open" data-i="'+i+'">'+
-        '<img data-img="'+x.imageId+'" alt="">'+(on?'<span class="ck">&#10003;</span>':'')+'</button>';
-    }).join('')+'</div>';
-  }
-  if(sel){
-    h+='<div class="selbar">'+
-      '<button class="sb del" data-a="inspo-sel-del">Delete</button>'+
-      '<span style="flex:1"></span>'+
-      '<button class="sb tag" data-a="inspo-sel-tag">Tag</button>'+
-      '</div>';
-  }
-  return h;
+function collectionHeader(label,count,actions){
+  return '<div class="hdr"><div style="flex:1"><h1>'+label+'</h1><div class="sub">'+count+'</div></div>'+actions+'</div>';
+}
+function addControl(action,label){
+  return '<button class="iconbtn" data-a="'+action+'" aria-label="'+label+'">'+galleryIcons.plus+'</button>';
+}
+function searchControl(){
+  return '<button data-a="gallery-search" aria-label="Search '+S.tab+'">'+galleryIcons.search+'</button>';
+}
+function searchBar(){
+  return galleryIcons.search+'<input class="search" type="search" data-a="q" aria-label="Search '+S.tab+
+    '" placeholder="Search '+S.tab+'" value="'+esc(S.q)+'">'+
+    '<button data-a="gallery-search" aria-label="Close search">'+galleryIcons.check+'</button>';
+}
+function filterControl(action,label){
+  return '<button class="left" data-a="'+action+'" aria-label="'+esc(label)+', filter '+S.tab+
+    '" aria-haspopup="dialog"><span>'+esc(label)+'</span>'+galleryIcons.down+'</button>';
+}
+function libraryTools(label){
+  return '<div class="piecebar">'+(gallery.search?searchBar():filterControl('library-filter',label)+searchControl())+'</div>';
+}
+function libraryFilter(){
+  const inspo=S.tab==='inspo';
+  const options=inspo?['All',...allTags()]:['All',...MAT_TYPES,'Clay'];
+  const selected=inspo?S.inspoTag:S.matType;
+  sheet(inspo?'Inspo':'Materials','<div class="porcelain-filter">'+
+    (inspo&&inspoFiltered().length?'<button class="pick" data-a="inspo-select">Select images</button>':'')+
+    fld(inspo?'Tag':'Type','<select class="in" id="library-filter">'+opts(options,selected)+'</select>')+
+    '<button class="btn" data-a="library-apply">Show results</button>'+
+    '<button class="btn sec" data-a="library-reset">Reset</button></div>');
 }
 function inspoFiltered(){
-  return S.inspo.filter(x=>S.inspoTag==='All'||(x.tags||[]).includes(S.inspoTag));
+  const q=nameKey(S.q);
+  return S.inspo.filter(x=>(S.inspoTag==='All'||(x.tags||[]).includes(S.inspoTag))&&
+    (!q||[x.note,...(x.tags||[])].some(s=>nameKey(s).includes(q))));
+}
+function viewInspo(){
+  const list=inspoFiltered(), sel=S.inspoSel;
+  let h=collectionHeader('Inspo',sel?sel.size+' selected':list.length,
+    sel?'<button class="editpill" data-a="inspo-select">Cancel</button>':addControl('inspo-add','Add images'));
+  if(!sel) h+=libraryTools(S.inspoTag==='All'?'All inspiration':S.inspoTag);
+  if(!list.length) return h+'<div class="empty">'+(S.inspo.length?
+    '<b>No matches</b>Try a different search or tag.':'<b>No images yet</b>Tap + to add a reference.')+'</div>';
+  h+='<div class="library references">'+list.map((x,i)=>{
+    const on=sel&&sel.has(x.id),caption=normName(x.note),tags=(x.tags||[]).join(' · ');
+    return '<button data-a="inspo-open" data-i="'+i+'" aria-label="'+esc(caption||tags||('Reference '+(i+1)))+'"'+
+      (sel?' aria-pressed="'+on+'"':'')+(on?' class="sel"':'')+'>'+
+      '<span class="tile"><img data-img="'+esc(x.imageId)+'" alt=""></span>'+
+      (on?'<span class="ck" aria-hidden="true">&#10003;</span>':'')+
+      (caption?'<span class="name">'+esc(caption)+'</span>':'')+
+      (tags?'<span class="meta">'+esc(tags)+'</span>':'')+'</button>';
+  }).join('')+'</div>';
+  if(sel) h+='<div class="selbar"><button class="sb del" data-a="inspo-sel-del">Delete</button>'+
+    '<span style="flex:1"></span><button class="sb tag" data-a="inspo-sel-tag">Tag</button></div>';
+  return h;
 }
 async function deleteInspoItem(it){
   await dbDel('inspo',it.id);
@@ -846,6 +848,7 @@ async function addInspo(){
     const rid=uid(); recIds.push(rid);
     await dbPut('inspo',{id:rid,imageId:ids[k],tags:[],note:'',added:now-k});
   }
+  S.inspoTag='All'; gallery.search=false; S.q='';
   await loadAll(); render();
   batchTagForm(recIds);
 }
@@ -903,6 +906,7 @@ function renderLightbox(){
     const prev=S.inspo.find(x=>x.id===rec.id); if(!prev) return;
     await dbPut('inspo',Object.assign({},prev,{note:e.target.value}));
     rec.note=e.target.value; await loadAll();
+    if(!S.lightbox&&S.tab==='inspo') render();
   });
   /* the panel goes opaque while typing in any of its fields */
   d.addEventListener('focusin',e=>{
@@ -1022,73 +1026,40 @@ function lbStep(n){
    MATERIALS
    ------------------------------------------------------------------ */
 function viewMaterials(){
-  const q=S.q.toLowerCase();
-  const mats=S.materials.filter(m=>
-    (S.matType==='All'||m.type===S.matType) &&
-    (!q||[m.name,m.brand,m.code,m.notes].some(v=>(v||'').toLowerCase().includes(q))));
-  const clays=S.clays.filter(c=>!q||[c.name,c.supplier,c.notes].some(v=>(v||'').toLowerCase().includes(q)));
-  const showClays=S.matType==='All'||S.matType==='Clay';
-
-  let h='<div class="hdr"><div style="flex:1"><h1>Materials</h1>'+
-    '<div class="sub">'+(S.materials.length+S.clays.length)+'</div></div>'+
-    '<button class="iconbtn" data-a="mat-new" aria-label="New material">+</button></div>';
-
-  const filters=['All','Glaze','Underglaze','Slip','Oxide','Clay'];
-  h+='<div class="chips">'+filters.map(t=>
-    '<button class="chip" data-a="mat-type" data-t="'+t+'" aria-pressed="'+(S.matType===t)+'">'+t+'</button>'
-  ).join('')+'</div>';
-
-  h+='<div class="wrap"><input class="search" data-a="q" placeholder="Search materials" value="'+esc(S.q)+'">';
-
-  if(S.matType!=='Clay'){
-    if(mats.length){
-      h+='<div class="sect">'+(S.matType==='All'?'Surface materials':S.matType+'s')+'</div><div class="card">'+
-        mats.map((m,i)=>matRow(m,i<mats.length-1)).join('')+'</div>';
-    }else if(!showClays||!clays.length){
-      h+='<div class="empty"><b>Nothing here yet</b>Add the glazes you actually use, with a photo of your own test tile.</div>';
-    }
-  }
-  if(showClays&&clays.length){
-    h+='<div class="sect">Clay bodies</div><div class="card">'+
-      clays.map((c,i)=>clayRow(c,i<clays.length-1)).join('')+'</div>';
-  }
-  if(S.matType==='Clay'&&!clays.length){
-    h+='<div class="empty"><b>No clay bodies yet</b>Track cone range and what the fired color actually looks like.</div>';
-  }
-  h+='</div>';
-  return h;
+  const q=nameKey(S.q);
+  const matches=fields=>!q||fields.some(value=>nameKey(value).includes(q));
+  const mats=S.materials.filter(m=>(S.matType==='All'||(m.type||'Glaze')===S.matType)&&
+    matches([m.name,m.brand,m.code,m.notes,m.type]));
+  const clays=S.clays.filter(c=>(S.matType==='All'||S.matType==='Clay')&&
+    matches([c.name,c.supplier,c.type,c.notes]));
+  const n=mats.length+clays.length;
+  const h=collectionHeader('Materials',n,addControl('mat-new','New material'))+
+    libraryTools(S.matType==='All'?'All materials':S.matType);
+  if(!n) return h+'<div class="empty">'+(q?'<b>No matches</b>Try another search.':
+    '<b>Nothing here yet</b>Tap + to add a material or clay body.')+'</div>';
+  return h+'<div class="library">'+mats.map(m=>materialTile(m,false)).join('')+
+    clays.map(c=>materialTile(c,true)).join('')+'</div>';
 }
-function matRow(m,line){
-  const meta=[m.type!=='Glaze'?m.type:null, m.brand, m.code, has(m.cone)?'cone '+m.cone:null,
-    (m.recipe&&m.recipe.length)?'recipe':null].filter(has).join(' &middot; ');
-  return '<button class="row" data-a="open-mat" data-id="'+m.id+'"'+
-    (line?' style="border-bottom:1px solid var(--line)"':'')+'>'+
-    '<span class="swatch" style="background-color:'+esc(m.colorHex||'#d8c9b2')+'"'+
-      (m.imageId?' data-img="'+m.imageId+'"':'')+'></span>'+
-    '<span class="grow"><span class="nm">'+esc(m.name)+'</span>'+
-    (meta?'<span class="mt">'+meta+'</span>':'')+'</span>'+
-    '<span class="chev">&rsaquo;</span></button>';
+function materialTile(m,clay){
+  const hex=clay?m.colorFiredHex:m.colorHex;
+  const color=/^#[0-9a-f]{6}$/i.test(hex)?hex:'var(--bg3)';
+  const meta=clay?[m.type||'Clay',m.supplier,m.coneRange]:
+    [m.type!=='Glaze'?m.type:null,m.brand,m.code,m.recipe?.length?'Recipe':null];
+  return '<button data-a="'+(clay?'open-clay':'open-mat')+'" data-id="'+esc(m.id)+'">'+
+    '<span class="tile" style="background-color:'+color+'"'+(m.imageId?' data-img="'+esc(m.imageId)+'"':'')+'></span>'+
+    '<span class="name">'+esc(m.name)+'</span><span class="meta">'+esc(meta.filter(has).join(' · '))+'</span></button>';
 }
-function clayRow(c,line){
-  const meta=[c.type,c.supplier,c.coneRange].filter(has).join(' &middot; ');
-  return '<button class="row" data-a="open-clay" data-id="'+c.id+'"'+
-    (line?' style="border-bottom:1px solid var(--line)"':'')+'>'+
-    '<span class="swatch" style="background-color:'+esc(c.colorFiredHex||'#6b5c48')+'"'+
-      (c.imageId?' data-img="'+c.imageId+'"':'')+'></span>'+
-    '<span class="grow"><span class="nm">'+esc(c.name)+'</span>'+
-    (meta?'<span class="mt">'+meta+'</span>':'')+'</span>'+
-    '<span class="chev">&rsaquo;</span></button>';
-}
+
 
 function viewMaterial(m){
   if(!m) return '<div class="empty">Gone.</div>';
   const used=S.pieces.filter(p=>(p.pins||[]).some(pn=>(pn.layers||[]).some(l=>l.materialId===m.id)));
-  let h='<button class="backbtn" data-a="back">&lsaquo; Materials</button>'+
+  let h='<button class="backbtn" data-a="back">'+galleryIcons.back+'Materials</button>'+
     '<div class="hdr"><div style="flex:1"><h1>'+esc(m.name)+'</h1>'+
     '<div class="sub">'+esc(m.type||'Glaze')+(has(m.cone)?' &middot; cone '+esc(m.cone):'')+'</div></div>'+
     '<button class="editpill" data-a="mat-edit" data-id="'+m.id+'">Edit</button></div><div class="wrap">';
   h+='<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">'+
-     '<span class="swatch" style="width:76px;height:76px;border-radius:14px;background-color:'+esc(m.colorHex||'#d8c9b2')+'"'+
+     '<span class="swatch" style="width:76px;height:76px;border-radius:5px;background-color:'+esc(m.colorHex||'#d8c9b2')+'"'+
      (m.imageId?' data-img="'+m.imageId+'"':'')+'></span>'+
      '<div style="font-size:13.5px;color:var(--fg2);line-height:1.5">'+
        (m.imageId?'Your test tile':'Swatch color &mdash; add a test tile photo when you edit')+
@@ -1117,7 +1088,7 @@ function viewMaterial(m){
       '<span class="grow"><span class="nm">'+esc(pieceTitle(p))+'</span><span class="mt">'+esc(stageOf(p.stage))+'</span></span>'+
       '<span class="chev">&rsaquo;</span></button>').join('')+'</div>';
   }else{
-    h+='<div class="card"><div style="padding:15px;color:var(--fg3);font-size:14px">No pieces marked with this yet.</div></div>';
+    h+='<div class="card"><div style="color:var(--fg3)">No pieces marked with this yet.</div></div>';
   }
   h+='<div style="height:14px"></div><button class="btn dgr" data-a="mat-del" data-id="'+m.id+'">Delete material</button></div>';
   return h;
@@ -1125,7 +1096,7 @@ function viewMaterial(m){
 function viewClay(c){
   if(!c) return '<div class="empty">Gone.</div>';
   const used=S.pieces.filter(p=>p.clayId===c.id);
-  let h='<button class="backbtn" data-a="back">&lsaquo; Materials</button>'+
+  let h='<button class="backbtn" data-a="back">'+galleryIcons.back+'Materials</button>'+
     '<div class="hdr"><div style="flex:1"><h1>'+esc(c.name)+'</h1>'+
     '<div class="sub">'+esc([c.type,c.coneRange].filter(has).join(' · '))+'</div></div>'+
     '<button class="editpill" data-a="clay-edit" data-id="'+c.id+'">Edit</button></div><div class="wrap">';
@@ -1150,17 +1121,24 @@ function viewClay(c){
    ------------------------------------------------------------------ */
 /* The Porcelain gallery is only a view of S.pieces. Selection never writes to the database. */
 const gallery={
-  view:'grid', clay:'', oldest:false, search:false, selection:null, subset:null, scroll:0
+  view:'grid', clay:'', glaze:'', stage:'', order:'new', search:false, selection:null, subset:null, scroll:0
 };
 function clearPieceFilters(){
-  gallery.clay=''; gallery.oldest=false; gallery.search=false;
+  gallery.clay=''; gallery.glaze=''; gallery.stage=''; gallery.order='new'; gallery.search=false;
   gallery.selection=null; gallery.subset=null; gallery.scroll=0;
 }
 const galleryIcons={
-  down:navIcon(['M5 9l7 7 7-7']),
-  grid:navIcon(['M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1Z','M9 3v18M15 3v18M3 9h18M3 15h18']),
-  rows:navIcon(['M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1Z','M3 9h18M3 15h18']),
-  search:navIcon(['M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0','M16 16l5 5'])
+  down:navIcon(['M6 9l6 6 6-6']),
+  next:navIcon(['M9 6l6 6-6 6']),
+  back:navIcon(['M15 6l-6 6 6 6']),
+  check:navIcon(['M20 6 9 17l-5-5']),
+  plus:navIcon(['M5 12h14M12 5v14']),
+  close:navIcon(['M6 6l12 12M6 18 18 6']),
+  grid:navIcon(['M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z','M9 3v18M15 3v18M3 9h18M3 15h18']),
+  rows:navIcon(['M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z','M3 9h18M3 15h18']),
+  search:navIcon(['M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0','M16.66 16.66 21 21']),
+  eye:navIcon(['M2 12Q12-4 22 12Q12 28 2 12Z','M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0']),
+  hidden:navIcon(['M2 2l20 20M9 5Q17 4 22 12l-2 3M5 7l-3 5Q8 22 17 18M10 10a3 3 0 0 0 4 4'])
 };
 function glazesOn(p){
   const names=(p.pins||[]).flatMap(pin=>(pin.layers||[]).map(l=>matById(l.materialId)?.name));
@@ -1171,36 +1149,41 @@ function visiblePieces(){
   const items=S.pieces.filter(p=>{
     if(gallery.subset&&!gallery.subset.has(p.id)) return false;
     if(gallery.clay&&p.clayId!==gallery.clay) return false;
+    if(gallery.stage&&stageOf(p.stage)!==gallery.stage) return false;
+    if(gallery.glaze&&!(p.pins||[]).some(pin=>(pin.layers||[]).some(l=>l.materialId===gallery.glaze))) return false;
     if(!q) return true;
     const c=clayById(p.clayId);
     return [pieceTitle(p),p.notes,stageOf(p.stage),c?.name,c?.type,...glazesOn(p)]
       .some(v=>nameKey(v).includes(q));
   });
-  return gallery.oldest?items.reverse():items;
+  if(gallery.order==='name') return items.sort((a,b)=>pieceTitle(a).localeCompare(pieceTitle(b)));
+  return gallery.order==='old'?items.reverse():items;
 }
 function pieceFilters(){
-  const clays=[{v:'',l:'All clay'},...S.clays.map(c=>({v:c.id,l:c.name}))];
-  const order=[{v:'new',l:'Newest first'},{v:'old',l:'Oldest first'}];
+  const choices=(all,records)=>[{v:'',l:all},...records.map(item=>({v:item.id,l:item.name}))];
+  const order=[{v:'new',l:'Newest first'},{v:'old',l:'Oldest first'},{v:'name',l:'Name A–Z'}];
+  const field=(title,key,values)=>fld(title,'<select class="in" id="gallery-'+key+'">'+opts(values,gallery[key])+'</select>');
   sheet('Filter & sort','<div class="porcelain-filter">'+
-    fld('Clay body','<select class="in" id="gallery-clay">'+opts(clays,gallery.clay)+'</select>')+
-    fld('Order','<select class="in" id="gallery-order">'+opts(order,gallery.oldest?'old':'new')+'</select>')+
-    '<button class="btn" data-a="gallery-apply">Show pieces</button>'+
-    '<button class="btn sec" data-a="gallery-reset">Reset filters</button></div>');
+    (visiblePieces().length?'<button class="pick" data-a="gallery-select">Select pieces</button>':'')+
+    field('Clay body','clay',choices('All clay',S.clays))+
+    field('Glaze','glaze',choices('All glazes',S.materials))+
+    field('Stage','stage',[{v:'',l:'All stages'},...STAGES])+
+    field('Order','order',order)+
+    '<button class="btn" data-a="gallery-apply">Show results</button>'+
+    '<button class="btn sec" data-a="gallery-reset">Reset</button></div>');
 }
-function galleryBar(list){
+function galleryBar(){
   if(gallery.selection){
     const n=gallery.selection.size;
     return '<span class="selected" aria-live="polite">'+(n?n+' selected':'Select pieces')+'</span>'+
       '<button class="viewsel" data-a="gallery-show"'+(n?'':' disabled')+'>View selected →</button>';
   }
-  if(gallery.search) return '<input class="search" type="search" data-a="q" aria-label="Search pieces" placeholder="Piece, glaze or clay" value="'+esc(S.q)+'">'+
-    '<button data-a="gallery-search">Cancel</button>';
-  const filter=clayById(gallery.clay);
-  const left=gallery.subset?'<button class="left" data-a="gallery-reset">‹ All pieces</button>':
-    '<button class="left" data-a="gallery-filter" aria-haspopup="dialog"><span>'+
-      esc(filter?filter.name:gallery.oldest?'Oldest first':'All pieces')+'</span>'+galleryIcons.down+'</button>';
-  return left+['grid','rows'].map(v=>'<button aria-label="'+(v==='grid'?'Photo grid':'Catalog')+'" aria-pressed="'+(gallery.view===v)+'" data-a="gallery-view" data-v="'+v+'">'+galleryIcons[v]+'</button>').join('')+
-    '<button data-a="gallery-search" aria-label="Search pieces">'+galleryIcons.search+'</button>';
+  if(gallery.search) return searchBar();
+  const active=[clayById(gallery.clay)?.name,matById(gallery.glaze)?.name,gallery.stage].filter(has);
+  const label=active.length>1?'Filters · '+active.length:active[0]||'All';
+  const left=gallery.subset?'<button class="left" data-a="gallery-reset" aria-label="Show all pieces">'+galleryIcons.back+'All</button>':
+    filterControl('gallery-filter',label);
+  return left+['grid','rows'].map(v=>'<button aria-label="'+(v==='grid'?'Photo grid':'Catalog')+'" aria-pressed="'+(gallery.view===v)+'" data-a="gallery-view" data-v="'+v+'">'+galleryIcons[v]+'</button>').join('')+searchControl();
 }
 function galleryItem(p){
   const active=gallery.selection?.has(p.id);
@@ -1217,11 +1200,9 @@ function viewPieces(){
   const all=sel&&sel.size===list.length;
   const actions=sel?
     '<button class="editpill" data-a="gallery-all">'+(all?'None':'All')+'</button>'+
-    '<button class="cancel-selection" data-a="gallery-select" aria-label="Cancel selection">×</button>':
-    (list.length?'<button class="editpill" data-a="gallery-select">Select</button>':'')+
-    '<button class="iconbtn" data-a="piece-new" aria-label="New piece">+</button>';
-  const head='<div class="hdr"><div style="flex:1"><h1>Pieces</h1><div class="sub">'+list.length+'</div></div>'+
-    actions+'</div><div class="piecebar">'+galleryBar(list)+'</div>';
+    '<button class="cancel-selection" data-a="gallery-select" aria-label="Cancel selection">'+galleryIcons.close+'</button>':
+    addControl('piece-new','New piece');
+  const head=collectionHeader('Pieces',list.length,actions)+'<div class="piecebar">'+galleryBar()+'</div>';
   if(!list.length) return head+'<div class="empty">'+(S.pieces.length?
     '<b>No matches</b>Try a different search or filter.':
     '<b>No pieces yet</b>Tap + to add a photo. Open the piece to mark your glazes.')+'</div>';
@@ -1229,14 +1210,16 @@ function viewPieces(){
     list.map(galleryItem).join('')+'</div>';
 }
 function pieceCard(p,attrs){
-  const clay=clayById(p.clayId),glazes=glazesOn(p),dateStr=fmtStamp(pieceDate(p));
+  const clay=clayById(p.clayId),glazes=glazesOn(p),stamp=pieceDate(p);
+  const date=stamp?new Date(stamp):null;
+  const dateStr=date?date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:date.getFullYear()===new Date().getFullYear()?undefined:'numeric'}):'';
   const meta=[has(p.name)&&clay?clay.name:null,dateStr].filter(Boolean).join(' · ');
-  return '<button class="card pcard"'+attrs+' style="display:flex;width:100%;text-align:left">'+
+  return '<button class="pcard"'+attrs+'>'+
     '<span class="ph"'+(p.photos?.[0]?' data-img="'+esc(p.photos[0])+'"':'')+'></span>'+
     '<span class="bd"><h3>'+esc(pieceTitle(p))+'</h3>'+
-    (meta?'<span class="mt" style="display:block">'+esc(meta)+'</span>':'')+
-    (glazes.length?'<span class="mt" style="display:block;margin-top:2px">'+esc(glazes.join(' · '))+'</span>':'')+
-    '</span></button>';
+    (meta?'<span class="mt">'+esc(meta)+'</span>':'')+
+    (glazes.length?'<span class="mt">'+esc(glazes.join(' · '))+'</span>':'')+
+    '</span>'+(gallery.selection?(gallery.selection.has(p.id)?galleryIcons.check:''):galleryIcons.next)+'</button>';
 }
 function viewPiece(p){
   if(!p) return '<div class="empty">Gone.</div>';
@@ -1248,7 +1231,7 @@ function viewPiece(p){
   const stage=stageOf(p.stage);
   const dateStr=fmtStamp(pieceDate(p));
 
-  let h='<button class="backbtn" data-a="back">&lsaquo; Pieces</button>'+
+  let h='<button class="backbtn" data-a="back">'+galleryIcons.back+'Pieces</button>'+
     '<div class="hdr"><div style="flex:1"><h1>'+esc(pieceTitle(p))+'</h1>'+
     (dateStr?'<div class="sub" style="margin-top:6px">'+esc(dateStr)+'</div>':'')+'</div>'+
     '<button class="editpill" data-a="piece-edit" data-id="'+p.id+'">Edit</button></div><div class="wrap">';
@@ -1273,7 +1256,7 @@ function viewPiece(p){
     }else{
       h+='<div style="display:flex;gap:8px;margin-top:10px">'+
          '<button class="btn" data-a="pin-start" style="flex:1">Mark a glaze</button>'+
-         (pins.length?'<button class="btn sec" data-a="pins-toggle" style="flex:none;width:58px" aria-label="Show or hide marks">'+(S.showPins?'&#128065;':'&#128584;')+'</button>':'')+
+         (pins.length?'<button class="btn sec" data-a="pins-toggle" style="flex:none;width:58px" aria-label="Show or hide marks">'+(S.showPins?galleryIcons.eye:galleryIcons.hidden)+'</button>':'')+
          '</div>';
     }
   }
@@ -1332,32 +1315,23 @@ function pinHTML(pn){ return layersLabelHTML(pn.layers||[]); }
    BACKUP
    ------------------------------------------------------------------ */
 function viewBackup(){
-  const n=S.materials.length+S.clays.length+S.pieces.length+S.inspo.length;
-  return '<div class="hdr"><div style="flex:1"><h1>Settings</h1>'+
-    '<div class="sub">'+n+' records</div></div></div><div class="wrap">'+
-    '<div class="card"><dl class="infogrid">'+
-      '<dt>Surface materials</dt><dd>'+S.materials.length+'</dd>'+
-      '<dt>Clay bodies</dt><dd>'+S.clays.length+'</dd>'+
-      '<dt>Pieces</dt><dd>'+S.pieces.length+'</dd>'+
-      '<dt>Glaze marks</dt><dd>'+S.pieces.reduce((s,p)=>s+((p.pins||[]).length),0)+'</dd>'+
-      '<dt>Inspo images</dt><dd>'+S.inspo.length+'</dd>'+
-    '</dl></div>'+
-    '<div class="sect">Export</div>'+
-    '<div style="color:var(--fg2);font-size:14px;line-height:1.55;margin-bottom:11px">'+
-      'Saves everything, photos included, as one file. Do this every few weeks &mdash; iOS can clear a home-screen app\'s storage if you go a long time without opening it.</div>'+
-    '<button class="btn" data-a="export">Export backup file</button>'+
-    '<div class="sect">Import</div>'+
-    '<div style="color:var(--fg2);font-size:14px;line-height:1.55;margin-bottom:11px">'+
-      'Restores from a backup file. Records with the same id get overwritten; everything else is kept.</div>'+
-    '<button class="btn sec" data-a="import">Choose backup file</button>'+
-    '<div class="sect">Sample data</div>'+
-    '<div style="color:var(--fg2);font-size:14px;line-height:1.55;margin-bottom:11px">'+
-      'Fills the app with a few fake glazes and pieces so you can see how it works. Erase everything also removes your own records.</div>'+
-    '<button class="btn sec" data-a="seed">Load sample data</button>'+
-    '<div style="height:10px"></div>'+
-    '<button class="btn dgr" data-a="wipe">Erase everything</button>'+
-    '<div style="height:20px"></div></div>';
+  const row=(action,label,paths)=>'<button data-a="'+action+'">'+navIcon(paths)+label+galleryIcons.next+'</button>';
+  return '<div class="hdr"><h1>Settings</h1></div><div class="settings">'+
+    row('export','Export backup',['M12 3v12m-5-5 5 5 5-5','M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'])+
+    row('import','Restore backup',['M12 15V3m-5 5 5-5 5 5','M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'])+
+    row('studio-data','Studio data',['M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0','M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0'])+
+    row('studio-about','About Studio',['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0','M12 16v-4m0-4h.01'])+'</div>';
 }
+function studioData(){
+  const counts=[['Surface materials',S.materials.length],['Clay bodies',S.clays.length],
+    ['Pieces',S.pieces.length],['Glaze marks',S.pieces.reduce((n,p)=>n+(p.pins||[]).length,0)],['Inspo images',S.inspo.length]];
+  sheet('Studio data','<dl class="infogrid">'+counts.map(([label,count])=>'<dt>'+label+'</dt><dd>'+count+'</dd>').join('')+
+    '</dl><p class="settings-note">Export a backup regularly to keep a copy of your photos and records.</p>'+
+    '<button class="btn sec" data-a="seed">Load sample data</button>'+
+    '<p class="settings-note">Erasing deletes your own records and photos along with all samples.</p>'+
+    '<button class="btn dgr" data-a="wipe">Erase everything</button>');
+}
+
 const b64=blob=>new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.readAsDataURL(blob); });
 function b64ToBlob(s,type){
   const bin=atob(s), a=new Uint8Array(bin.length);
@@ -1835,7 +1809,13 @@ document.addEventListener('click',async ev=>{
 
     /* inspo */
     case 'inspo-add': await addInspo(); break;
-    case 'inspo-tag': S.inspoTag=el.dataset.t; render(); break;
+    case 'library-filter': libraryFilter(); break;
+    case 'library-apply':
+    case 'library-reset': {
+      const filter=a==='library-reset'?'All':document.getElementById('library-filter').value;
+      if(S.tab==='inspo') S.inspoTag=filter; else S.matType=filter;
+      closeSheet(); render(); break;
+    }
     case 'btag-toggle': {
       const t=el.dataset.t;
       draft.batchTags.has(t)?draft.batchTags.delete(t):draft.batchTags.add(t);
@@ -1859,7 +1839,7 @@ document.addEventListener('click',async ev=>{
       break;
     }
     case 'inspo-select':
-      S.inspoSel=S.inspoSel?null:new Set(); render(); break;
+      closeSheet(); S.inspoSel=S.inspoSel?null:new Set(); render(); break;
     case 'inspo-sel-tag':
       if(S.inspoSel&&S.inspoSel.size) batchTagForm([...S.inspoSel]);
       break;
@@ -1881,7 +1861,7 @@ document.addEventListener('click',async ev=>{
         break;
       }
       S.lightbox={items:inspoFiltered(),i:+el.dataset.i}; renderLightbox(); break;
-    case 'lb-close': S.lightbox=null; renderLightbox(); break;
+    case 'lb-close': S.lightbox=null; render(); break;
     case 'lb-prev': lbStep(-1); break;
     case 'lb-next': lbStep(1); break;
     case 'lbtag': {
@@ -1934,7 +1914,6 @@ document.addEventListener('click',async ev=>{
     }
 
     /* materials */
-    case 'mat-type': S.matType=el.dataset.t; render(); break;
     case 'mat-new': {
       closeSheet();
       if(S.matType==='Clay') clayForm(null);
@@ -1991,13 +1970,12 @@ document.addEventListener('click',async ev=>{
       break;
     case 'gallery-filter': pieceFilters(); break;
     case 'gallery-apply':
-      gallery.clay=document.getElementById('gallery-clay').value;
-      gallery.oldest=document.getElementById('gallery-order').value==='old';
+      for(const field of ['clay','glaze','stage','order']) gallery[field]=document.getElementById('gallery-'+field).value;
       closeSheet(); render(); break;
     case 'gallery-reset':
       clearPieceFilters(); S.q=''; closeSheet(); render(); break;
     case 'gallery-select':
-      gallery.selection=gallery.selection?null:new Set(); render(); break;
+      closeSheet(); gallery.selection=gallery.selection?null:new Set(); render(); break;
     case 'gallery-all': {
       const shown=visiblePieces();
       gallery.selection=new Set(gallery.selection.size===shown.length?[]:shown.map(p=>p.id));
@@ -2012,7 +1990,7 @@ document.addEventListener('click',async ev=>{
     case 'gallery-show':
       if(gallery.selection?.size){
         gallery.subset=gallery.selection; gallery.selection=null; gallery.search=false;
-        S.q=''; gallery.clay=''; render();
+        S.q=''; gallery.clay=''; gallery.glaze=''; gallery.stage=''; render();
       }
       break;
     case 'piece-new': {
@@ -2075,11 +2053,16 @@ document.addEventListener('click',async ev=>{
       if(!draft.layers.length) draft.layers=[{name:'',coats:'',method:''}]; redrawLayers(); break;
 
     /* backup */
+    case 'studio-data': studioData(); break;
+    case 'studio-about':
+      sheet('About Studio','<p class="settings-note">Studio keeps your pottery photos, materials and glaze marks on this device.</p>'+
+        '<p class="settings-note">Export backup saves a copy of everything, including photos. Restore backup replaces matching records and keeps the rest.</p>'); break;
     case 'export': await doExport(); break;
     case 'import': document.getElementById('jsonpick').click(); break;
-    case 'seed': await seed(); break;
+    case 'seed': closeSheet(); await seed(); break;
     case 'wipe':
       if(!confirm('Erase all pieces, materials, and images? This cannot be undone.')) break;
+      closeSheet();
       for(const s of STORES) await dbClear(s);
       urlCache.clear(); await loadAll(); render(); toast('Erased'); break;
   }
@@ -2211,7 +2194,7 @@ document.addEventListener('touchend',e=>{
   const dx=t.clientX-esX;
   esX=null;
   if(esLock==='h'&&dx>70&&Date.now()-esT<700){
-    if(S.lightbox){ S.lightbox=null; renderLightbox(); }
+    if(S.lightbox){ S.lightbox=null; render(); }
     else back();
   }
   esLock=null;
@@ -2220,10 +2203,11 @@ document.addEventListener('touchend',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape') return;
   if(document.getElementById('modal').innerHTML){ draft=null; closeSheet(); }
-  else if(S.lightbox){ S.lightbox=null; renderLightbox(); }
+  else if(S.lightbox){ S.lightbox=null; render(); }
   else if(S.route) back();
   else if(S.tab==='pieces'&&gallery.selection){gallery.selection=null;render();}
-  else if(S.tab==='pieces'&&gallery.search){gallery.search=false;S.q='';render();}
+  else if(S.inspoSel){S.inspoSel=null;render();}
+  else if(gallery.search){gallery.search=false;S.q='';render();}
 });
 
 /* ==================================================================

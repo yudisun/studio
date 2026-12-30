@@ -161,7 +161,7 @@ button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
   .sheet{width:100%;max-width:610px;margin-inline:auto}
 }
 
-/* One floating viewer for collections. The grid remains in place underneath. */
+/* Collection overlays keep the grid in place underneath. */
 html:has(#viewer:not([hidden])),html:has(#modal:not(:empty)){overflow:hidden;overscroll-behavior:none}
 #viewer[hidden]{display:none}
 #viewer{
@@ -252,6 +252,24 @@ body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
 .lbtags .chip[data-a=lbtag-new]{background:none;font-size:13px}
 @media (max-height:480px){#viewer{--inset-top:max(6px,var(--safe-t),var(--status-edge,0px))}
   #viewer .pane{max-width:360px}}
+/* Phone piece details fill the screen. Only the controls need side insets. */
+@media (max-width:739px), (pointer:coarse) and (max-height:500px){
+  #viewer[data-kind=piece]{
+    --edge:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+    padding:0}
+  #viewer[data-kind=piece] .pane{
+    width:100%;max-width:none;height:100%;border-radius:0;box-shadow:none;
+    padding-top:max(var(--safe-t),var(--status-edge,0px))}
+  #viewer[data-kind=piece] .pane-head{min-height:58px;padding:10px calc(var(--edge) - 6px) 2px}
+  #viewer[data-kind=piece] .viewer-caption{padding-block:4px}
+  #viewer[data-kind=piece] .pane-content{margin-bottom:var(--dock)}
+  #viewer[data-kind=piece] .pane-content>.wrap{padding-inline:var(--edge)}
+  #viewer[data-kind=piece] .photostage{margin-inline:calc(-1 * var(--edge));border-radius:0}
+  #viewer[data-kind=piece] .mark-actions{margin-top:7px}
+  #viewer[data-kind=piece] .strip{margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge)}
+  #viewer[data-kind=piece] .mark-actions+.strip{padding-top:7px}
+  #viewer[data-kind=piece] .viewer-dismiss{background:var(--bg3);box-shadow:none}
+}
 @media (prefers-reduced-motion:reduce){.lightbox .crop img,.sheet{transition:none;animation:none}}
 @media (prefers-reduced-transparency:reduce){#viewer{--dim:.55;--soften:0px}}
 .grid .cell,.library button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}

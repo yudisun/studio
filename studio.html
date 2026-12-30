@@ -181,6 +181,11 @@ html:has(#viewer:not([hidden])),html:has(#modal:not(:empty)){overflow:hidden;ove
   width:48px;height:48px;bottom:calc(var(--nav-pad) + 4px);left:calc(50% - 24px);z-index:2;
   border-radius:50%;background:var(--bg);color:var(--fg);box-shadow:0 1px 5px #1f1a1814}
 #viewer .viewer-dismiss svg{width:22px;height:22px}
+#viewer[data-kind=piece] .pane-head{padding-block:5px}
+#viewer[data-kind=piece] .pane-head:before{display:none}
+#viewer[data-kind=piece] .viewer-dismiss{grid-column:1;grid-row:1;position:static;
+  width:44px;height:44px;margin-left:-4px;background:transparent;box-shadow:none}
+#viewer[data-kind=piece] .viewer-dismiss svg{width:20px;height:20px}
 #viewer .viewer-info{left:auto;right:var(--gutter);width:44px;height:44px;bottom:calc(var(--nav-pad) + 6px)}
 #viewer .viewer-info[hidden]{display:none}
 #viewer .viewer-info svg{width:20px;height:20px}
@@ -263,15 +268,13 @@ body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
   #viewer[data-kind=piece] .pane{
     width:100%;max-width:none;height:100%;border-radius:0;box-shadow:none;
     padding-top:max(var(--safe-t),var(--status-edge,0px))}
-  #viewer[data-kind=piece] .pane-head{min-height:58px;padding:10px calc(var(--edge) - 6px) 2px}
+  #viewer[data-kind=piece] .pane-head{min-height:58px;padding-inline:calc(var(--edge) - 6px)}
   #viewer[data-kind=piece] .viewer-caption{padding-block:4px}
-  #viewer[data-kind=piece] .pane-content{margin-bottom:var(--dock)}
-  #viewer[data-kind=piece] .pane-content>.wrap{padding-inline:var(--edge)}
+  #viewer[data-kind=piece] .pane-content>.wrap{padding-inline:var(--edge);padding-bottom:calc(18px + var(--safe-b))}
   #viewer[data-kind=piece] .photostage{margin-inline:calc(-1 * var(--edge));border-radius:0}
   #viewer[data-kind=piece] .mark-actions{margin-top:7px}
   #viewer[data-kind=piece] .strip{margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge)}
   #viewer[data-kind=piece] .mark-actions+.strip{padding-top:7px}
-  #viewer[data-kind=piece] .viewer-dismiss{background:var(--bg3);box-shadow:none}
 }
 @media (prefers-reduced-motion:reduce){.lightbox .crop img{transition:none}}
 @media (prefers-reduced-transparency:reduce){#viewer{--dim:.55;--soften:0px}}
@@ -841,6 +844,7 @@ function renderTabs(){
 
 const app=document.getElementById('app'), viewer=document.getElementById('viewer');
 const pane=viewer.querySelector('.pane'), paneHead=viewer.querySelector('.pane-head');
+const dismissButton=viewer.querySelector('.viewer-dismiss');
 const paneBody=viewer.querySelector('.pane-content'), modal=document.getElementById('modal');
 const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let trigger=null, fromTile=null, closing=false, panelKey='', lastCollection=null;
@@ -875,7 +879,7 @@ function tileMotion(){
   const y=(a.top+a.height/2-b.top-b.height/2)*.24;
   return 'translate('+x+'px,'+y+'px) scale(.88)';
 }
-/* The close control and the pane travel together only in the full-screen layout. */
+/* Full-screen pieces slide over the stationary grid. */
 const pieceCover=()=>getComputedStyle(viewer).getPropertyValue('--piece-cover').trim()==='1';
 const belowScreen='translateY(100%)';
 function stopCover(){
@@ -896,11 +900,12 @@ function panel(kind,key,title,subtitle,action,content,restore){
   const info=viewer.querySelector('.viewer-info');
   info.hidden=kind!=='inspo';
   info.innerHTML=navIcon(['M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0','M12 11v5M12 7.5v.1']);
-  viewer.querySelector('.viewer-dismiss').innerHTML=galleryIcons.close;
+  dismissButton.innerHTML=galleryIcons.close;
   viewer.setAttribute('aria-label',kind==='inspo'?'Reference photo '+title:title);
   paneHead.innerHTML=
     '<div class="viewer-caption"><h2 id="viewer-title"'+(kind==='inspo'?' class="reference-index"':'')+'>'+esc(title)+'</h2>'+
     (subtitle?'<div class="sub">'+esc(subtitle)+'</div>':'')+'</div>'+action;
+  (kind==='piece'?paneHead:viewer).prepend(dismissButton);
   paneBody.innerHTML=content;
   setActiveLayer();
   const stage=paneBody.querySelector('.photostage .zw');
@@ -911,7 +916,7 @@ function panel(kind,key,title,subtitle,action,content,restore){
   hydrate(paneBody);
   if(!modal.firstChild&&(entering||!same||wasFocused)){
     const focusTarget=same&&prior&&viewer.querySelector('[data-a="'+prior+'"]');
-    if(navigator.userActivation?.hasBeenActive!==false) (focusTarget||viewer.querySelector('.viewer-dismiss')).focus({preventScroll:true});
+    if(navigator.userActivation?.hasBeenActive!==false) (focusTarget||dismissButton).focus({preventScroll:true});
   }
   if(entering&&!reduceMotion()){
     if(pieceCover()){

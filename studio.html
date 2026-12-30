@@ -176,31 +176,19 @@ html:has(#viewer:not([hidden])),html:has(#modal:not(:empty)){overflow:hidden;ove
 #viewer .pane{display:flex;flex-direction:column;position:relative;
   max-height:100%;min-height:0;width:min(100%,495px);border-radius:21px;
   background:var(--bg);box-shadow:0 6px 40px #19171025;overflow:hidden}
-#viewer[data-kind=piece] .pane{height:min(95%,780px)}
-#viewer .viewer-dismiss,#viewer .viewer-info{position:absolute;display:grid;place-items:center;
-  width:48px;height:48px;bottom:calc(var(--nav-pad) + 4px);left:calc(50% - 24px);z-index:2;
-  border-radius:50%;background:var(--bg);color:var(--fg);box-shadow:0 1px 5px #1f1a1814}
-#viewer .viewer-dismiss svg{width:22px;height:22px}
-#viewer[data-kind=piece] .pane-head{padding-block:5px}
-#viewer[data-kind=piece] .pane-head:before{display:none}
-#viewer[data-kind=piece] .viewer-dismiss{grid-column:1;grid-row:1;position:static;
-  width:44px;height:44px;margin-left:-4px;background:transparent;box-shadow:none}
-#viewer[data-kind=piece] .viewer-dismiss svg{width:20px;height:20px}
-#viewer .viewer-info{left:auto;right:var(--gutter);width:44px;height:44px;bottom:calc(var(--nav-pad) + 6px)}
-#viewer .viewer-info[hidden]{display:none}
-#viewer .viewer-info svg{width:20px;height:20px}
-#viewer .viewer-info[aria-pressed=true]{color:var(--bg);background:var(--fg)}
+#viewer[data-kind=piece] .pane,#viewer[data-kind=inspo] .pane{height:min(95%,780px)}
+#viewer .viewer-dismiss,#viewer .viewer-info{display:grid;place-items:center;
+  width:44px;height:44px;border-radius:50%;color:var(--fg)}
+#viewer .viewer-dismiss{grid-column:1;grid-row:1;justify-self:start;margin-left:-4px}
+#viewer .viewer-dismiss svg,#viewer .viewer-info svg{width:20px;height:20px}
+#viewer .viewer-info[aria-pressed=true] svg{color:var(--bg);background:var(--fg);border-radius:50%}
 body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
 .pane-head .viewer-caption{grid-column:2}
 .pane-head>.editpill{grid-column:3}
 .pane-head{position:relative;display:grid;align-items:center;grid-template-columns:1fr minmax(0,4fr) 1fr;
-  flex:none;padding:11px 6px 4px;min-height:62px;touch-action:none;user-select:none;-webkit-user-select:none}
-.pane-head:before{content:"";position:absolute;top:8px;left:calc(50% - 15px);
-  width:30px;height:3px;border-radius:4px;background:#d6d4cc}
-.pane-head .iconbtn{justify-self:start}
+  flex:none;padding:5px 6px;min-height:62px;touch-action:none;user-select:none;-webkit-user-select:none}
 .pane-head svg{width:19px;height:19px}
-.pane-head .editpill,.pane-head .more{justify-self:end}
-.pane-head .editpill{white-space:nowrap;justify-content:end;margin-right:4px}
+.pane-head .editpill{justify-self:end;white-space:nowrap;justify-content:end;margin-right:4px}
 .pane-head .viewer-caption{padding-block:7px;min-width:0;text-align:center;pointer-events:none}
 .pane-head h2{margin:0;line-height:20px;font-size:15px;letter-spacing:-.25px;font-weight:500;
   overflow-wrap:anywhere;max-height:60px;overflow:auto;pointer-events:auto}
@@ -230,23 +218,20 @@ body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
 .pane .row .mt{font-size:11px}
 .pane .btn.dgr{margin-top:6px}
 .pane .btn.dgr[hidden]{display:none}
-#viewer[data-kind=inspo] .pane{max-width:535px;border-radius:12px}
-#viewer[data-kind=inspo]:not(.info-open) .pane-head,#viewer:not(.info-open) .lbbot{display:none}
-#viewer[data-kind=inspo] .lightbox{padding:0}
-#viewer[data-kind=inspo] .crop{border-radius:0;background:transparent}
-#viewer[data-kind=inspo] .crop img{max-height:calc(100dvh - var(--inset-top) - var(--inset-bottom));object-fit:contain}
-#viewer.info-open[data-kind=inspo] .crop img{max-height:max(110px,calc(100dvh - var(--inset-top) - var(--inset-bottom) - 168px))}
-#viewer .lbbot{padding:0 14px 10px}
+#viewer[data-kind=inspo] .pane-head{grid-template-columns:1fr auto 1fr}
+.reference-actions{grid-column:3;justify-self:end;display:flex;margin-right:-4px}
+#viewer[data-kind=inspo]:not(.info-open) .viewer-caption,
+#viewer:not(.info-open) .reference-actions .more,#viewer:not(.info-open) .lbbot{display:none}
+#viewer[data-kind=inspo] .pane-content{flex:1}
+.lbbot{flex:none;padding:0 var(--edge,14px) 10px}
 .pane-head .reference-index{font-size:13px;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums}
 .lbmenu{position:absolute;top:52px;right:13px;z-index:3;background:var(--bg);border-radius:12px;overflow:hidden;
   box-shadow:0 4px 24px #19171030}
 .lbmenu button{display:block;width:100%;text-align:left;padding:13px 18px;color:var(--danger);min-height:44px}
-.lightbox{padding:0 14px 8px}
-.lightbox .crop{position:relative;overflow:hidden;touch-action:none;background:var(--bg3);
-  width:100%;display:flex;align-items:center;justify-content:center;min-height:48px}
-.lightbox .crop img{display:block;max-height:100%;width:100%;height:auto;object-fit:contain;user-select:none;
+.lightbox{height:100%;display:flex;flex-direction:column}
+.lightbox .crop{position:relative;overflow:hidden;touch-action:none;flex:1;min-height:48px;border-radius:0}
+.lightbox .crop img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;
   transform-origin:center;transition:transform .18s}
-.lightbox .crop img:not([src]){aspect-ratio:1}
 .lbnote{width:100%;background:transparent;border:none;padding:10px 1px;min-height:44px;font-size:13px;line-height:18px}
 .lbnote::placeholder{color:var(--fg3)}
 .lbtags{display:flex;gap:5px;overflow-x:auto;align-items:center;scrollbar-width:none}
@@ -257,21 +242,22 @@ body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
 .lbtags .chip[data-a=lbtag-new]{background:none;font-size:13px}
 @media (max-height:480px){#viewer{--inset-top:max(6px,var(--safe-t),var(--status-edge,0px))}
   #viewer .pane{max-width:360px}}
-/* Phone piece details fill the screen. Only the controls need side insets. */
+/* Phone viewers fill the screen. Only the controls need side insets. */
 @media (max-width:739px), (pointer:coarse) and (max-height:500px){
-  #viewer[data-kind=piece]{
-    --piece-cover:1;
+  #viewer{
+    --full-cover:1;
     --edge:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
     padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   /* The grid and its inert tab bar stay in place behind the sliding viewer. */
-  body:has(#viewer[data-kind=piece]:not([hidden])) #tabs{visibility:visible}
-  #viewer[data-kind=piece] .pane{
+  body:has(#viewer:not([hidden])) #tabs{visibility:visible}
+  #viewer[data-kind] .pane{
     width:100%;max-width:none;height:100%;border-radius:0;box-shadow:none;
     padding-top:max(var(--safe-t),var(--status-edge,0px))}
-  #viewer[data-kind=piece] .pane-head{min-height:58px;padding-inline:calc(var(--edge) - 6px)}
-  #viewer[data-kind=piece] .viewer-caption{padding-block:4px}
-  #viewer[data-kind=piece] .pane-content>.wrap{padding-inline:var(--edge);padding-bottom:calc(18px + var(--safe-b))}
-  #viewer[data-kind=piece] .photostage{margin-inline:calc(-1 * var(--edge));border-radius:0}
+  #viewer .pane-head{min-height:58px;padding-inline:calc(var(--edge) - 6px)}
+  #viewer .viewer-caption{padding-block:4px}
+  #viewer .pane-content>.wrap{padding-inline:var(--edge);padding-bottom:calc(18px + var(--safe-b))}
+  #viewer[data-kind=inspo] .pane-content{padding-bottom:var(--safe-b)}
+  #viewer .photostage,#viewer .specimen{width:auto;margin-inline:calc(-1 * var(--edge));border-radius:0}
   #viewer[data-kind=piece] .mark-actions{margin-top:7px}
   #viewer[data-kind=piece] .strip{margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge)}
   #viewer[data-kind=piece] .mark-actions+.strip{padding-top:7px}
@@ -522,7 +508,6 @@ input[type=color].in{padding:5px;height:var(--tap)}
 <nav id="tabs" aria-label="Studio tabs"></nav>
 <div id="viewer" role="dialog" aria-modal="true" hidden>
   <button class="viewer-dismiss" data-a="viewer-close" aria-label="Close"></button>
-  <button class="viewer-info" data-a="viewer-info" aria-label="Photo details" aria-pressed="false" hidden></button>
   <section class="pane">
     <header class="pane-head"></header>
     <div class="pane-content"></div>
@@ -879,8 +864,8 @@ function tileMotion(){
   const y=(a.top+a.height/2-b.top-b.height/2)*.24;
   return 'translate('+x+'px,'+y+'px) scale(.88)';
 }
-/* Full-screen pieces slide over the stationary grid. */
-const pieceCover=()=>getComputedStyle(viewer).getPropertyValue('--piece-cover').trim()==='1';
+/* On phones, every viewer slides over the stationary grid. */
+const fullCover=()=>getComputedStyle(viewer).getPropertyValue('--full-cover').trim()==='1';
 const belowScreen='translateY(100%)';
 function stopCover(){
   for(const a of viewer.getAnimations()) a.cancel();
@@ -897,15 +882,12 @@ function panel(kind,key,title,subtitle,action,content,restore){
   panelKey=key;
   viewer.dataset.kind=kind;
   viewer.hidden=false;
-  const info=viewer.querySelector('.viewer-info');
-  info.hidden=kind!=='inspo';
-  info.innerHTML=navIcon(['M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0','M12 11v5M12 7.5v.1']);
   dismissButton.innerHTML=galleryIcons.close;
   viewer.setAttribute('aria-label',kind==='inspo'?'Reference photo '+title:title);
   paneHead.innerHTML=
     '<div class="viewer-caption"><h2 id="viewer-title"'+(kind==='inspo'?' class="reference-index"':'')+'>'+esc(title)+'</h2>'+
     (subtitle?'<div class="sub">'+esc(subtitle)+'</div>':'')+'</div>'+action;
-  (kind==='piece'?paneHead:viewer).prepend(dismissButton);
+  paneHead.prepend(dismissButton);
   paneBody.innerHTML=content;
   setActiveLayer();
   const stage=paneBody.querySelector('.photostage .zw');
@@ -913,13 +895,20 @@ function panel(kind,key,title,subtitle,action,content,restore){
   const strip=paneBody.querySelector('.strip');
   if(strip){attachStripDrag(strip);strip.scrollLeft=oldStrip||0;}
   paneBody.scrollTop=scroll;
+  // A returning material can be too short to restore its scroll until its photo loads.
+  const initialScroll=paneBody.scrollTop;
+  if(scroll>initialScroll+1){
+    paneBody.querySelector('.specimen img')?.addEventListener('load',e=>{
+      if(paneBody.contains(e.target)&&paneBody.scrollTop===initialScroll) paneBody.scrollTop=scroll;
+    },{once:true});
+  }
   hydrate(paneBody);
   if(!modal.firstChild&&(entering||!same||wasFocused)){
     const focusTarget=same&&prior&&viewer.querySelector('[data-a="'+prior+'"]');
     if(navigator.userActivation?.hasBeenActive!==false) (focusTarget||dismissButton).focus({preventScroll:true});
   }
   if(entering&&!reduceMotion()){
-    if(pieceCover()){
+    if(fullCover()){
       viewer.animate([{transform:belowScreen},{transform:'translateY(0)'}],
         {duration:280,easing:'cubic-bezier(.22,.72,.24,1)'});
     }else{
@@ -958,7 +947,6 @@ function dismiss(instant=false){
     stopCover();
     S.lightbox=null; S.detail=null; S.pinMode=false; panelKey='';
     viewer.hidden=true; viewer.classList.remove('info-open');
-    viewer.querySelector('.viewer-info').setAttribute('aria-pressed','false');
     pane.style.transform='';
     paneBody.replaceChildren(); paneHead.replaceChildren();
     if(lastCollection!==S.pieces) collection();
@@ -970,7 +958,7 @@ function dismiss(instant=false){
     (target||document.querySelector('#tabs [aria-current=true]'))?.focus({preventScroll:true});
   };
   if(instant||reduceMotion()){ finish();return; }
-  if(pieceCover()||viewer.style.transform){
+  if(fullCover()||viewer.style.transform){
     const from=getComputedStyle(viewer).transform;
     stopCover();
     viewer.animate([{transform:from},{transform:belowScreen}],
@@ -986,7 +974,7 @@ viewer.addEventListener('click',e=>{if(e.target===viewer)dismiss();});
 let pull=null;
 paneHead.addEventListener('pointerdown',e=>{
   if(e.target.closest('button,input')||e.button!==0||closing||pull) return;
-  const layer=pieceCover()?viewer:pane;
+  const layer=fullCover()?viewer:pane;
   let offset=0;
   if(layer===viewer){
     /* A drag can interrupt the opening slide or a prior snap-back. */
@@ -1244,16 +1232,19 @@ function renderLightbox(){
   if(!S.lightbox) return;
   const {items,i}=S.lightbox;
   const it=items[i]; if(!it){dismiss(true);return;}
-  const more='<button class="iconbtn more" data-a="lb-menu" aria-label="More">'+
+  const actions='<div class="reference-actions">'+
+    '<button class="iconbtn more" data-a="lb-menu" aria-label="More">'+
     navIcon(['M5 12h.2M12 12h.2M19 12h.2']).replace('1.6','3')+'</button>'+
-    '<div class="lbmenu" hidden><button data-a="lb-del">Delete image</button></div>';
+    '<button class="viewer-info" data-a="viewer-info" aria-label="Photo details" aria-pressed="'+viewer.classList.contains('info-open')+'">'+
+    navIcon(['M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0','M12 11v5M12 7.5v.1'])+'</button>'+
+    '<div class="lbmenu" hidden><button data-a="lb-del">Delete image</button></div></div>';
   const content='<div class="lightbox"><div class="crop">'+
     '<img data-img="'+esc(it.imageId)+'" alt="'+esc(it.note||'Reference photo')+'" draggable="false">'+
     (items.length>1?'<button class="lbnav l" data-a="lb-prev" aria-label="Previous reference"></button>'+
       '<button class="lbnav r" data-a="lb-next" aria-label="Next reference"></button>':'')+'</div>'+
     '<div class="lbbot"><input class="lbnote lbnotein" aria-label="Note" placeholder="Add a note" value="'+esc(it.note||'')+'">'+
       '<div class="lbtags">'+lbTagRow(it)+'</div></div></div>';
-  panel('inspo','inspo:'+it.id,(i+1)+' / '+items.length,'',more,content);
+  panel('inspo','inspo:'+it.id,(i+1)+' / '+items.length,'',actions,content);
   const d=paneBody.querySelector('.lightbox');
   const notein=d.querySelector('.lbnotein');
   notein.addEventListener('change',async e=>{

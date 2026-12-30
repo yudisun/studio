@@ -255,8 +255,11 @@ body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
 /* Phone piece details fill the screen. Only the controls need side insets. */
 @media (max-width:739px), (pointer:coarse) and (max-height:500px){
   #viewer[data-kind=piece]{
+    --piece-cover:1;
     --edge:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
-    padding:0}
+    padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* The grid and its inert tab bar stay in place behind the sliding viewer. */
+  body:has(#viewer[data-kind=piece]:not([hidden])) #tabs{visibility:visible}
   #viewer[data-kind=piece] .pane{
     width:100%;max-width:none;height:100%;border-radius:0;box-shadow:none;
     padding-top:max(var(--safe-t),var(--status-edge,0px))}
@@ -270,7 +273,7 @@ body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
   #viewer[data-kind=piece] .mark-actions+.strip{padding-top:7px}
   #viewer[data-kind=piece] .viewer-dismiss{background:var(--bg3);box-shadow:none}
 }
-@media (prefers-reduced-motion:reduce){.lightbox .crop img,.sheet{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.lightbox .crop img{transition:none}}
 @media (prefers-reduced-transparency:reduce){#viewer{--dim:.55;--soften:0px}}
 .grid .cell,.library button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .sel img{opacity:.68}
@@ -355,7 +358,11 @@ body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
 #modal{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;justify-content:flex-end;
   background:rgba(37,37,33,.28);backdrop-filter:blur(3px)}
 .sheet{background:var(--bg);border-radius:18px 18px 0 0;max-height:92vh;max-height:92dvh;
-  display:flex;flex-direction:column;animation:up .19s ease-out}
+  display:flex;flex-direction:column}
+@media (prefers-reduced-motion:no-preference){
+  .sheet{animation:sheet-in .24s cubic-bezier(.22,.72,.24,1)}
+}
+@keyframes sheet-in{from{transform:translateY(100%)}}
 @keyframes up{from{transform:translateY(22px);opacity:.4}}
 .sheet .sh{display:flex;align-items:center;gap:8px;padding:6px 16px}
 .sheet .sh h2{flex:1;margin:0;font-size:17px;line-height:23px;font-weight:500;letter-spacing:-.3px;text-align:center}
@@ -868,6 +875,13 @@ function tileMotion(){
   const y=(a.top+a.height/2-b.top-b.height/2)*.24;
   return 'translate('+x+'px,'+y+'px) scale(.88)';
 }
+/* The close control and the pane travel together only in the full-screen layout. */
+const pieceCover=()=>getComputedStyle(viewer).getPropertyValue('--piece-cover').trim()==='1';
+const belowScreen='translateY(100%)';
+function stopCover(){
+  for(const a of viewer.getAnimations()) a.cancel();
+  viewer.style.transform='';
+}
 function panel(kind,key,title,subtitle,action,content,restore){
   const entering=viewer.hidden;
   const same=panelKey===key;
@@ -875,6 +889,7 @@ function panel(kind,key,title,subtitle,action,content,restore){
   const oldStrip=same?paneBody.querySelector('.strip')?.scrollLeft:0;
   const wasFocused=viewer.contains(document.activeElement);
   const prior=wasFocused?document.activeElement.dataset.a:null;
+  if(kind!==viewer.dataset.kind) stopCover();
   panelKey=key;
   viewer.dataset.kind=kind;
   viewer.hidden=false;
@@ -899,8 +914,13 @@ function panel(kind,key,title,subtitle,action,content,restore){
     if(navigator.userActivation?.hasBeenActive!==false) (focusTarget||viewer.querySelector('.viewer-dismiss')).focus({preventScroll:true});
   }
   if(entering&&!reduceMotion()){
-    viewer.animate([{opacity:0},{opacity:1}],{duration:160});
-    pane.animate([{transform:tileMotion()},{transform:'none'}],{duration:235,easing:'cubic-bezier(.16,.75,.22,1)'});
+    if(pieceCover()){
+      viewer.animate([{transform:belowScreen},{transform:'translateY(0)'}],
+        {duration:280,easing:'cubic-bezier(.22,.72,.24,1)'});
+    }else{
+      viewer.animate([{opacity:0},{opacity:1}],{duration:160});
+      pane.animate([{transform:tileMotion()},{transform:'none'}],{duration:235,easing:'cubic-bezier(.16,.75,.22,1)'});
+    }
   }
 }
 function openDetail(name,id,el){
@@ -919,6 +939,7 @@ function viewRecord(label,subtitle,edit,body){
 }
 function dismiss(instant=false){
   if(closing||viewer.hidden||modal.firstChild) return;
+  pull=null;
   if(viewer.contains(document.activeElement)) document.activeElement.blur();
   if(S.detail?.parent){
     S.detail=S.detail.parent;
@@ -927,7 +948,9 @@ function dismiss(instant=false){
     return;
   }
   closing=true;
+  viewer.inert=true;
   const finish=()=>{
+    stopCover();
     S.lightbox=null; S.detail=null; S.pinMode=false; panelKey='';
     viewer.hidden=true; viewer.classList.remove('info-open');
     viewer.querySelector('.viewer-info').setAttribute('aria-pressed','false');
@@ -942,6 +965,13 @@ function dismiss(instant=false){
     (target||document.querySelector('#tabs [aria-current=true]'))?.focus({preventScroll:true});
   };
   if(instant||reduceMotion()){ finish();return; }
+  if(pieceCover()||viewer.style.transform){
+    const from=getComputedStyle(viewer).transform;
+    stopCover();
+    viewer.animate([{transform:from},{transform:belowScreen}],
+      {duration:220,easing:'cubic-bezier(.42,0,.8,.42)'}).finished.then(finish,finish);
+    return;
+  }
   const motion=pane.style.transform?'translateY(95%)':tileMotion();
   pane.animate([{transform:getComputedStyle(pane).transform},{transform:motion}],{duration:170,easing:'ease-in'});
   viewer.animate([{opacity:1},{opacity:0}],{duration:165}).finished.then(finish,finish);
@@ -951,21 +981,32 @@ viewer.addEventListener('click',e=>{if(e.target===viewer)dismiss();});
 let pull=null;
 paneHead.addEventListener('pointerdown',e=>{
   if(e.target.closest('button,input')||e.button!==0||closing||pull) return;
-  pull={id:e.pointerId,start:e.clientY,dy:0};
+  const layer=pieceCover()?viewer:pane;
+  let offset=0;
+  if(layer===viewer){
+    /* A drag can interrupt the opening slide or a prior snap-back. */
+    const current=getComputedStyle(viewer).transform;
+    if(current!=='none') offset=new DOMMatrixReadOnly(current).m42;
+    stopCover();
+    viewer.style.transform='translateY('+offset+'px)';
+  }
+  pull={id:e.pointerId,start:e.clientY,dy:0,offset,layer};
   paneHead.setPointerCapture(e.pointerId);
 });
 paneHead.addEventListener('pointermove',e=>{
   if(pull?.id!==e.pointerId) return;
-  pull.dy=Math.max(0,e.clientY-pull.start);
-  pane.style.transform='translateY('+pull.dy+'px)';
+  pull.dy=e.clientY-pull.start;
+  pull.layer.style.transform='translateY('+Math.max(0,pull.offset+pull.dy)+'px)';
 });
 function releasePull(e){
   if(pull?.id!==e.pointerId) return;
   const close=e.type==='pointerup'&&pull.dy>60;
+  const layer=pull.layer;
   pull=null;
   if(close){dismiss();return;}
-  if(!reduceMotion()) pane.animate([{transform:pane.style.transform},{transform:'none'}],{duration:140});
-  pane.style.transform='';
+  if(!reduceMotion()&&layer.style.transform)
+    layer.animate([{transform:layer.style.transform},{transform:'none'}],{duration:150,easing:'ease-out'});
+  layer.style.transform='';
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])paneHead.addEventListener(type,releasePull);
 function go(tab){

@@ -21,8 +21,8 @@
   --r:5px; --tap:44px;
   --safe-b:env(safe-area-inset-bottom,0px);
   --safe-t:env(safe-area-inset-top,0px);
-  --nav-pad:max(17px,var(--safe-b));
-  --dock:calc(50px + var(--nav-pad));
+  --nav-pad:max(13px,calc(var(--safe-b) - 6px));
+  --dock:calc(56px + var(--nav-pad));
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
@@ -54,21 +54,25 @@ a{color:var(--accent)}
 button svg{display:block;flex-shrink:0;pointer-events:none}
 button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
 
-/* 67px at rest. Only the safe area below the controls grows on an iPhone. */
-#tabs{position:fixed;inset:auto 0 0;z-index:40;display:flex;isolation:isolate;
-  height:var(--dock);padding:3px 8px var(--nav-pad)}
-#tabs:before,#tabs:after{content:"";position:absolute;inset:-21px 0 0;z-index:-1;pointer-events:none}
-#tabs:before{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  -webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.2) 12px,#000 48px);
-  mask-image:linear-gradient(transparent,rgba(0,0,0,.2) 12px,#000 48px)}
-#tabs:after{background:linear-gradient(to bottom,
-  rgba(242,239,233,0),rgba(242,239,233,.055) 8px,rgba(242,239,233,.25) 16px,
-  rgba(242,239,233,.61) 25.5px,rgba(242,239,233,.89) 34.3px,
-  rgba(242,239,233,.98) 42.2px,#f2efe9 51px)}
+/* Translucent Porcelain surfaces. Keep the safe area outside the floating bar. */
+#tabs,.hintbar{
+  background:#f7f6f1;border-radius:999px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.62),0 0 0 .5px rgba(48,41,27,.095),
+    0 2px 6px rgba(48,41,27,.045),0 6px 24px rgba(48,41,27,.073)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #tabs,.hintbar{background:rgba(252,251,246,.67);
+    -webkit-backdrop-filter:blur(17px) saturate(1.16);backdrop-filter:blur(17px) saturate(1.16)}
+  .hintbar{background:rgba(252,251,246,.46)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  #tabs,.hintbar{background:#f7f6f1;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+#tabs{position:fixed;inset:auto 0 var(--nav-pad);z-index:40;display:flex;
+  height:56px;width:calc(100% - 24px);max-width:410px;margin-inline:auto;padding:0 12px}
 #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-height:44px;color:#666661;font-size:8px;line-height:12px;font-weight:400}
+  min-height:44px;padding-top:2px;color:#444440;font-size:11px;line-height:14px;font-weight:400}
 #tabs button svg{width:16px;height:16px}
-#tabs button[aria-current="true"]{color:var(--fg)}
+#tabs button[aria-current="true"]{color:#151511}
 #tabs button:last-child svg{stroke-linecap:square;stroke-linejoin:miter}
 
 
@@ -145,7 +149,7 @@ button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
 .library .name{font-size:13px;line-height:18px;font-weight:500}
 .library .meta{font-size:11px;line-height:16px;color:var(--fg3)}
 @media(min-width:740px){
-  #app,#tabs,.selbar{max-width:740px;margin-inline:auto}
+  #app,.selbar{max-width:740px;margin-inline:auto}
   .sheet{width:100%;max-width:610px;margin-inline:auto}
 }
 
@@ -213,7 +217,7 @@ button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
 .photostage .pinlayer{position:absolute;inset:0;line-height:0;pointer-events:none}
 .photostage .pinlayer .pin{pointer-events:auto}
 .photostage img{width:100%;display:block}
-.photostage.pinning{cursor:crosshair;box-shadow:0 0 0 2px var(--accent)}
+.photostage.pinning{cursor:crosshair}
 .pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;
   background:var(--accent);color:var(--accent-fg);font-size:11px;font-weight:750;
   display:grid;place-items:center;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 1px 5px rgba(0,0,0,.4);line-height:1}
@@ -234,9 +238,16 @@ button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
 .strip .th{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .strip .thw{transition:transform .15s}
 .strip .thw.dragging{opacity:.85;z-index:3;transition:none}
-.hintbar{background:var(--accent);color:var(--accent-fg);font-size:13.5px;font-weight:600;
-  padding:10px 14px;border-radius:10px;margin:10px 0;display:flex;align-items:center;gap:10px}
-.hintbar button{margin-left:auto;font-weight:700;text-decoration:underline}
+.hintbar{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;
+  width:calc(100% - 20px);max-width:325px;margin:-13px auto 16px;padding:0 2px 0 17px;
+  font-size:13px;font-weight:400;color:#272722;pointer-events:none}
+/* Keep the 44px Cancel target just below the image, so its lower edge accepts marks. */
+.hintbar button{position:relative;min-width:76px;margin:13px 0 -13px auto;line-height:18px;
+  padding-bottom:26px;min-height:44px;font-weight:500;pointer-events:auto}
+.hintbar button:before{content:"";position:absolute;top:1px;left:0;width:1px;height:16px;
+  background:rgba(43,38,27,.16)}
+.hintbar+.strip{padding-top:17px}
+@media(max-width:350px){.hintbar{font-size:12px;padding-left:13px}.hintbar button{min-width:65px}}
 .pinrow{display:flex;gap:11px;padding:10px 0;align-items:flex-start;width:100%;text-align:left;overflow-wrap:anywhere;
   border-bottom:1px solid var(--line)}
 .card .pinrow:last-child{border-bottom:0}
@@ -289,19 +300,120 @@ input[type=color].in{padding:5px;height:var(--tap)}
   padding:9px 0 2px;border-top:1px solid var(--line);margin-top:4px}
 .total b{font-variant-numeric:tabular-nums}
 .total.off b{color:var(--danger)}
-.lyr{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:11px;margin-bottom:9px}
-.lyr .in{background:var(--bg2)}
 .sugg{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 3px}
 .sugg:empty{display:none}
 .combobar{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
 .sugg .chip,.combobar .chip{min-height:40px;padding:10px 15px;font-size:14px;
   background:var(--bg3);border:1px solid var(--line);color:var(--fg);font-weight:550}
-.lyr .sugg .chip{background:var(--bg2)}
 /* pressed state must out-rank the base rule above, or toggles look dead */
 .sugg .chip[aria-pressed="true"],.combobar .chip[aria-pressed="true"]{
   background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:650}
-.lyr .top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-.lyr .top .n{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);font-weight:700;flex:1}
+/* Glaze editor. One shared heading row, with the first application listed first. */
+.sheet.editor{font-size:13px;font-weight:400;line-height:18px}
+.editor .sh{display:grid;grid-template-columns:1fr auto 1fr;padding:6px 20px}
+.editor .sh h2{font-size:15px;line-height:20px;letter-spacing:-.25px}
+.editor .sh button{font:inherit;padding:0;justify-self:start}
+.editor .sh button:last-child{justify-self:end}
+.editor .sb{padding:10px 20px calc(13px + var(--safe-b))}
+.mark-editor .layer-grid{display:grid;align-items:center;column-gap:8px;
+  grid-template-columns:minmax(0,1fr) 54px 84px}
+.mark-editor .multi .layer-grid{grid-template-columns:14px minmax(0,1fr) 50px 74px 36px;
+  column-gap:5px;margin-right:-8px}
+.mark-editor .layer-labels{color:var(--fg3);margin-bottom:2px}
+.mark-editor .multi .layer-labels span:first-child{grid-column:span 2}
+.mark-editor .lyr{border-bottom:1px solid var(--line)}
+.mark-editor .index{color:var(--fg3);font-variant-numeric:tabular-nums}
+.mark-editor .coats{text-align:center}
+.editor .in{display:block;width:100%;min-width:0;height:46px;border:0;
+  background:none;border-radius:0;padding:0;font:inherit;color:var(--fg);text-overflow:ellipsis}
+.editor .in:focus{outline:none;box-shadow:inset 0 -1.5px var(--fg2)}
+.editor .in::placeholder{color:var(--fg3);opacity:1}
+.mark-editor .method{position:relative;min-width:0}
+.mark-editor .method svg{position:absolute;width:14px;height:14px;right:0;top:16px;color:var(--fg2);pointer-events:none}
+.mark-editor .method select{padding-right:16px}
+.mark-editor .method select:has(option:first-child:checked){color:var(--fg3)}
+.mark-editor .remove-layer{width:44px;margin-left:-5px;height:44px;color:var(--fg3);display:grid;place-items:center}
+.mark-editor .remove-layer svg,.mark-editor .add-layer svg{width:16px;height:16px}
+.mark-editor .add-layer{display:flex;gap:6px;align-items:center;min-height:44px;margin:2px 0 0 -3px}
+.mark-editor .mark-note{display:block;margin:17px 0 12px;color:var(--fg3)}
+.mark-editor .mark-note span{display:block}
+.mark-editor .mark-note .in{border-bottom:1px solid var(--line)}
+.mark-editor .remove-mark{display:block;margin:auto;min-height:44px;padding:0 12px;color:var(--danger)}
+.editor .sugg,.mark-editor .combobar{display:grid;gap:0;margin:0}
+.editor .sugg:empty{display:none}
+.editor .sugg button,.mark-editor .combobar button{min-height:44px;text-align:left;overflow-wrap:anywhere}
+.editor .sugg button{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line)}
+.editor .sugg svg{width:14px;height:14px;color:var(--fg3)}
+.mark-editor .reuse-title{color:var(--fg3)}
+.mark-editor .combobar{margin-bottom:20px}
+.mark-editor .combobar button{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.mark-editor .combobar svg{margin-left:auto;width:15px;height:15px;color:var(--fg2)}
+@media(max-width:350px){
+  .editor .sb,.editor .sh{padding-inline:16px}
+  .mark-editor .multi .layer-grid{grid-template-columns:12px minmax(0,1fr) 44px 68px 36px;column-gap:4px}
+  .mark-editor .remove-layer{margin-left:-4px}
+}
+/* Editors share the mark sheet's type, row height, dividers and tap targets. */
+.record-editor .sb{padding-bottom:calc(26px + var(--safe-b))}
+.record-editor .fields{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(112px,1fr);
+  gap:20px;border-bottom:1px solid var(--line);align-items:end}
+.record-editor .fields+.fields{margin-top:16px}
+.record-editor .fields.full{grid-template-columns:minmax(0,1fr)}
+.record-editor .sugg:not(:empty){border-bottom:1px solid var(--line)}
+.record-editor .sugg:not(:empty) button:first-child{border-top:none}
+.record-editor .sugg+.fields{margin-top:16px}
+.record-editor .field:only-child{grid-column:1/-1}
+.record-editor .fields.piece-title{grid-template-columns:minmax(0,1fr) auto}
+.record-editor .piece-thumb{display:block;width:56px;height:56px;object-fit:cover;border-radius:5px;margin-bottom:9px}
+.record-editor .field{display:block;position:relative;min-width:0}
+.record-editor .caption,.record-editor .columns{display:block;color:var(--fg3);margin-bottom:2px}
+.record-editor .field select{padding-right:17px}
+.record-editor .field select:has(option[value=""]:checked){color:var(--fg3)}
+.record-editor .field>svg{position:absolute;bottom:16px;right:0;width:14px;height:14px;color:var(--fg2);pointer-events:none}
+.record-editor textarea.in{height:auto;min-height:46px;line-height:20px;padding:12px 0;resize:none;max-height:168px;
+  white-space:pre-wrap;overflow-wrap:anywhere;text-overflow:clip}
+.record-editor .fields.media{align-items:center;min-height:76px;margin-top:0}
+.record-editor .media-action,.record-editor .swatch-action{position:relative;display:flex;align-items:center;
+  min-width:0;min-height:48px;gap:10px;text-align:left;cursor:pointer}
+.record-editor .media-action svg{width:17px;height:17px;margin-left:-3px}
+.record-editor .media-action img{width:50px;height:50px;object-fit:cover;border-radius:5px}
+.record-editor .swatch-action{justify-content:space-between}
+.record-editor .swatch-action input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.record-editor .swatch-action i{width:26px;height:26px;flex-shrink:0;border-radius:50%;
+  background-color:var(--sample);box-shadow:inset 0 0 0 1px rgba(37,37,33,.1)}
+.record-editor .swatch-action:focus-within i,.record-editor .switch:focus-visible{outline:1.5px solid var(--fg);outline-offset:3px}
+.record-editor .line-action{display:flex;gap:8px;min-height:50px;align-items:center;justify-content:space-between;
+  width:100%;border-bottom:1px solid var(--line);cursor:pointer;text-align:left}
+.record-editor .line-action svg{width:14px;height:14px;color:var(--fg2)}
+.record-editor .switch{margin:0;appearance:none;-webkit-appearance:none;width:32px;height:19px;
+  background:#d9d8d1;border-radius:20px;cursor:pointer}
+.record-editor .switch::before{content:"";display:block;width:15px;height:15px;margin:2px;
+  border-radius:50%;background:var(--bg);box-shadow:0 1px 2px #25252120}
+.record-editor .switch:checked{background:var(--fg)}
+.record-editor .switch:checked::before{transform:translateX(13px)}
+.record-editor .line-action+.fields{margin-top:16px}
+.record-editor .line-action[data-a=recipe-toggle]{border-bottom:none}
+.record-editor .line-action[aria-expanded=true] svg{transform:rotate(180deg)}
+.record-editor .line-action+.line-action:last-child{border-bottom:none}
+.record-editor .recipe-grid{display:grid;align-items:center;gap:8px;grid-template-columns:minmax(0,1fr) 64px 44px;margin-right:-11px}
+.record-editor .recipe-grid input[data-r=pct],.record-editor .columns span:last-child{text-align:right}
+.record-editor .ingredient{border-bottom:1px solid var(--line)}
+.record-editor .remove-row{display:grid;place-items:center;height:44px;color:var(--fg3)}
+.record-editor .remove-row svg,.record-editor .add-row svg{width:16px;height:16px}
+.record-editor .add-row{display:flex;gap:6px;align-items:center;min-height:44px;margin-left:-3px}
+.record-editor .total{font:inherit;color:var(--fg);margin:0;padding:0 41px 0 0;min-height:44px;align-items:center}
+.record-editor .total b{font-weight:400}
+.record-editor .total b:after{content:"%"}
+.record-editor .total.off b{color:var(--fg2)}
+.record-editor .line-action[data-a=recipe-toggle]:last-of-type{margin-top:4px}
+.record-editor:has(#recipebox[hidden]) .sb{padding-bottom:calc(10px + var(--safe-b))}
+@media(max-width:350px){
+  .record-editor .fields{gap:12px;grid-template-columns:minmax(0,1fr) 110px}
+  .record-editor .media-action,.record-editor .swatch-action{gap:7px}
+  .record-editor .media-action img{width:44px;height:44px}
+}
+@media(forced-colors:active){.editor .in:focus{outline:2px solid Highlight;outline-offset:-2px}
+  .record-editor .switch{appearance:auto}}
 .orderhint{font-size:12.5px;color:var(--fg3);margin:-2px 0 10px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(96px + var(--safe-b));z-index:90;
   background:var(--fg);color:var(--bg);padding:13px 16px;border-radius:12px;font-size:14.5px;
@@ -1234,7 +1346,7 @@ function viewPiece(p){
   let h='<button class="backbtn" data-a="back">'+galleryIcons.back+'Pieces</button>'+
     '<div class="hdr"><div style="flex:1"><h1>'+esc(pieceTitle(p))+'</h1>'+
     (dateStr?'<div class="sub" style="margin-top:6px">'+esc(dateStr)+'</div>':'')+'</div>'+
-    '<button class="editpill" data-a="piece-edit" data-id="'+p.id+'">Edit</button></div><div class="wrap">';
+    '<button class="editpill" data-a="piece-edit" data-id="'+p.id+'">'+(S.freshPiece===p.id?'Add details':'Edit')+'</button></div><div class="wrap">';
 
   const combos=pieceCombos(p);
   const comboIndex=pn=>combos.findIndex(c=>c.key===comboKey(pn));
@@ -1493,6 +1605,41 @@ function readForm(scope){
   return o;
 }
 
+function recordSheet(title,html,save){
+  sheet(title,html,save);
+  const editor=document.querySelector('#modal .sheet');
+  editor.classList.add('editor','record-editor');
+  for(const area of editor.querySelectorAll('textarea')){
+    const fit=()=>{area.style.height='auto';area.style.height=area.scrollHeight+'px'};
+    area.addEventListener('input',fit);
+    fit();
+  }
+}
+function field(caption,control){
+  return '<label class="field"><span class="caption">'+esc(caption)+'</span>'+control+
+    (control.startsWith('<select')?galleryIcons.down:'')+'</label>';
+}
+function fields(...items){
+  return '<div class="fields'+(items.length===1?' full':'')+'">'+items.join('')+'</div>';
+}
+function nameField(record,placeholder){
+  return field('Name','<input class="in" data-nofocus type="text" data-f="name" autocomplete="off" value="'+
+    esc(record.name||'')+'" placeholder="'+esc(placeholder)+'">');
+}
+function editorNotes(notes,placeholder){
+  return fields(field('Notes','<textarea class="in" data-f="notes" rows="1" placeholder="'+esc(placeholder)+'">'+esc(notes||'')+'</textarea>'));
+}
+function mediaFields(record,clay){
+  const key=clay?'colorFiredHex':'colorHex',label=clay?'Fired swatch':'Swatch';
+  const color=/^#[a-f0-9]{6}$/i.test(record[key])?record[key]:(clay?'#c4a683':'#8fb2b8');
+  const image=record.imageId,action=clay?'clay-photo':'mat-photo';
+  const text=clay?(image?'Replace photo':'Add photo'):(image?'Replace test tile':'Add test tile');
+  return '<div class="fields media"><button type="button" class="media-action" data-a="'+action+'">'+
+    (image?'<img data-img="'+esc(image)+'" alt="">':galleryIcons.plus)+esc(text)+'</button>'+
+    '<label class="swatch-action">'+label+'<i style="--sample:'+color+'"></i>'+
+      '<input type="color" data-f="'+key+'" value="'+color+'"></label></div>';
+}
+
 /* ---------- material form ---------- */
 let draft=null;   // holds recipe rows / layers while a sheet is open
 function matForm(m){
@@ -1502,35 +1649,29 @@ function matForm(m){
   S.recipeOpen=!!(m.recipe&&m.recipe.length);
   const b=
     '<input type="hidden" data-f="id" value="'+esc(m.id||'')+'">'+
-    fld('Name',txt('name',m.name,'Celadon Blue'))+
-    '<div class="two">'+fld('Type',sel('type',MAT_TYPES,m.type||'Glaze'))+
-      fld('Cone',txt('cone',m.cone,'6'))+'</div>'+
-    '<div class="two">'+fld('Swatch color','<input class="in" type="color" data-f="colorHex" value="'+esc(m.colorHex||'#8fb2b8')+'">')+
-      fld('Test tile','<button class="in" data-a="mat-photo" style="text-align:left;color:'+(m.imageId?'var(--fg)':'var(--fg3)')+'">'+
-        (m.imageId?'Replace photo':'Add photo')+'</button>')+'</div>'+
-    (m.imageId?'<div class="photostage" style="margin:-4px 0 13px"><img data-img="'+m.imageId+'" alt=""></div>':'')+
-    '<div class="two">'+fld('Brand',txt('brand',m.brand,'Amaco'))+fld('Product code',txt('code',m.code,'C-1'))+'</div>'+
-    '<div class="two">'+fld('Application',sel('method',[''].concat(METHODS),m.method||''))+
-      fld('Coats',txt('coats',m.coats,'2 dips'))+'</div>'+
-    '<label class="cb"><input type="checkbox" data-f="foodSafe"'+(m.foodSafe?' checked':'')+'><span>Food safe</span></label>'+
-    fld('Notes',area('notes',m.notes,'How it behaves. Where it fails.'))+
-    '<button class="disc" data-a="recipe-toggle">'+
-      '<span style="font-size:12px">'+(S.recipeOpen?'&#9662;':'&#9656;')+'</span> Recipe'+
-      '<span style="color:var(--fg3);font-weight:400;margin-left:auto">optional</span></button>'+
+    fields(nameField(m,'Glaze or material name'))+
+    fields(field('Type',sel('type',MAT_TYPES,m.type||'Glaze')),field('Cone',txt('cone',m.cone,'6')))+
+    fields(field('Brand',txt('brand',m.brand,'Optional')),field('Product code',txt('code',m.code,'Optional')))+
+    fields(field('Method',sel('method',[{v:'',l:'Select'},...METHODS.map(v=>({v,l:v[0].toUpperCase()+v.slice(1)}))],m.method||'')),
+      field('Coats',txt('coats',m.coats,'Optional')))+
+    mediaFields(m,false)+
+    '<label class="line-action">Food safe<input class="switch" type="checkbox" data-f="foodSafe"'+(m.foodSafe?' checked':'')+'></label>'+
+    editorNotes(m.notes,'Color, finish, how it breaks…')+
+    '<button class="line-action" aria-controls="recipebox" aria-expanded="'+S.recipeOpen+'" data-a="recipe-toggle">Recipe'+galleryIcons.down+'</button>'+
     '<div id="recipebox"'+(S.recipeOpen?'':' hidden')+'>'+recipeHTML()+'</div>';
-  sheet(m.id?'Edit material':'New material',b,'mat-save');
+  recordSheet(m.id?'Edit material':'Add material',b,'mat-save');
 }
 function recipeHTML(){
   const tot=draft.recipe.reduce((s,r)=>s+(parseFloat(r.pct)||0),0);
   const r100=Math.abs(tot-100)<.05;
-  return '<div class="orderhint">Material and percentage. Doesn\'t have to total 100.</div>'+
+  return '<div class="recipe-grid columns"><span>Ingredient</span><span>%</span></div>'+
     draft.recipe.map((r,i)=>
-      '<div class="rrow">'+
-        '<input class="in pc" type="text" inputmode="decimal" data-r="pct" data-i="'+i+'" value="'+esc(r.pct)+'" placeholder="%">'+
-        '<input class="in" type="text" data-r="material" data-i="'+i+'" value="'+esc(r.material)+'" placeholder="Custer Feldspar">'+
-        '<button class="x" data-a="recipe-del" data-i="'+i+'" aria-label="Remove">&times;</button>'+
+      '<div class="recipe-grid ingredient">'+
+        '<input class="in" type="text" aria-label="Ingredient '+(i+1)+'" data-r="material" data-i="'+i+'" value="'+esc(r.material)+'" placeholder="Material name">'+
+        '<input class="in" type="text" inputmode="decimal" aria-label="Percentage '+(i+1)+'" data-r="pct" data-i="'+i+'" value="'+esc(r.pct)+'" placeholder="0">'+
+        '<button class="remove-row" data-a="recipe-del" data-i="'+i+'" aria-label="Remove ingredient '+(i+1)+'">'+galleryIcons.close+'</button>'+
       '</div>').join('')+
-    '<button class="btn sec" data-a="recipe-add" style="margin-top:2px">+ Add material</button>'+
+    '<button class="add-row" data-a="recipe-add">'+galleryIcons.plus+'Add ingredient</button>'+
     '<div class="total'+(tot&&!r100?' off':'')+'"><span>Total</span><b>'+(Math.round(tot*10)/10)+'</b></div>';
 }
 function syncRecipe(){
@@ -1571,17 +1712,12 @@ function clayForm(c){
   c=c||{type:'Stoneware',coneRange:'Cone 6'};
   draft={};
   const b='<input type="hidden" data-f="id" value="'+esc(c.id||'')+'">'+
-    fld('Name',txt('name',c.name,'Standard 112 Buff'))+
-    '<div class="two">'+fld('Type',sel('type',CLAY_TYPES,c.type))+fld('Cone range',txt('coneRange',c.coneRange,'Cone 6'))+'</div>'+
-    fld('Supplier',txt('supplier',c.supplier,'Standard Ceramic'))+
-    '<div class="two">'+fld('Raw color',txt('colorRaw',c.colorRaw,'Warm buff'))+
-      fld('Fired color',txt('colorFired',c.colorFired,'Toasty oatmeal'))+'</div>'+
-    '<div class="two">'+fld('Fired swatch','<input class="in" type="color" data-f="colorFiredHex" value="'+esc(c.colorFiredHex||'#c4a683')+'">')+
-      fld('Photo','<button class="in" data-a="clay-photo" style="text-align:left;color:'+(c.imageId?'var(--fg)':'var(--fg3)')+'">'+
-      (c.imageId?'Replace photo':'Add photo')+'</button>')+'</div>'+
-    (c.imageId?'<div class="photostage" style="margin:-4px 0 13px"><img data-img="'+c.imageId+'" alt=""></div>':'')+
-    fld('Notes',area('notes',c.notes,'How it throws. How it fires.'));
-  sheet(c.id?'Edit clay body':'New clay body',b,'clay-save');
+    fields(nameField(c,'Clay body name'))+
+    fields(field('Type',sel('type',CLAY_TYPES,c.type)),field('Cone range',txt('coneRange',c.coneRange,'Cone 6')))+
+    fields(field('Supplier',txt('supplier',c.supplier,'Optional')))+
+    fields(field('Raw color',txt('colorRaw',c.colorRaw,'Optional')),field('Fired color',txt('colorFired',c.colorFired,'Optional')))+
+    mediaFields(c,true)+editorNotes(c.notes,'How it throws and fires…');
+  recordSheet(c.id?'Edit clay body':'Add clay body',b,'clay-save');
 }
 async function claySave(){
   const v=readForm(document.getElementById('modal'));
@@ -1604,19 +1740,20 @@ async function claySave(){
 }
 
 /* ---------- piece form ---------- */
-function pieceForm(p){
-  const isNew=!p;
+function pieceForm(p,adding=false){
+  const isNew=!p||adding;
   p=p||{stage:'Thrown'};
   draft={};
   const clay=clayById(p.clayId);
   const b='<input type="hidden" data-f="id" value="'+esc(p.id||'')+'">'+
-    fld('Name (optional)',txt('name',p.name,'Morning mug no.4'))+
-    fld('Stage',sel('stage',STAGES,stageOf(p.stage)))+
-    fld('Clay body','<input class="in" type="text" data-f="clayName" data-sugg="clay" value="'+esc(clay?clay.name:'')+'"'+
-      ' placeholder="Standard 112 Buff" autocapitalize="words" autocomplete="off">'+
-      '<div class="sugg"></div>')+
-    fld('Notes (optional)',area('notes',p.notes,'What you were going for. What went sideways.'));
-  sheet(isNew?'New piece':'Edit piece',b,'piece-save');
+    '<div class="fields piece-title">'+nameField(p,'Optional')+
+      (p.photos?.length?'<img class="piece-thumb" data-img="'+esc(p.photos[S.photoIdx]||p.photos[0])+'" alt="Piece photo">':'')+'</div>'+
+    fields('<div class="field"><label class="caption" for="piece-clay">Clay body</label>'+
+      '<input id="piece-clay" class="in" type="text" data-f="clayName" data-sugg="clay" value="'+esc(clay?clay.name:'')+'"'+
+      ' placeholder="Find or add clay" autocapitalize="words" autocomplete="off"></div>',field('Stage',sel('stage',STAGES,stageOf(p.stage))))+
+    '<div class="sugg" id="clay-matches"></div>'+
+    editorNotes(p.notes,'Shape, process, what to try next…');
+  recordSheet(isNew?'Add piece details':'Edit piece',b,'piece-save');
 }
 async function pieceSave(){
   const v=readForm(document.getElementById('modal'));
@@ -1639,6 +1776,7 @@ async function pieceSave(){
   });
   await dbPut('pieces',rec);
   const wasNew=!prev.id;
+  S.freshPiece=null;
   draft=null; closeSheet(); await loadAll();
   if(wasNew) open('piece',id); else render();
   toast(createdClay?'Saved — added '+createdClay+' to clay bodies':'Saved');
@@ -1677,48 +1815,54 @@ function pinForm(piece,pin,coords){
          combos:isNew?pieceCombos(piece).filter(c=>c.layers.length):[]};
   if(!draft.layers.length) draft.layers=[{name:'',coats:'',method:''}];
   const comboHTML=draft.combos.length?
-    '<div class="sect" style="margin-top:0">Already on this piece</div>'+
-    '<div class="orderhint" style="margin-top:-4px">Tap to reuse the whole combo.</div>'+
+    '<div class="reuse-title">Reuse from this piece</div>'+
     '<div class="combobar">'+draft.combos.map((c,i)=>
-      '<button type="button" class="chip" data-a="combo-pick" data-i="'+i+'">'+esc(c.label)+'</button>'
+      '<button type="button" data-a="combo-pick" data-i="'+i+'">'+esc(c.label)+galleryIcons.down+'</button>'
     ).join('')+'</div>':'';
   const b=comboHTML+
-    '<div class="sect" style="margin-top:'+(draft.combos.length?'6px':'0')+'">'+
-      (draft.combos.length?'Or mark a new combo':'Layers')+'</div>'+
-    '<div class="orderhint" style="margin-top:-4px">In the order you applied them &mdash; first at the top.</div>'+
-    '<div id="layerbox">'+layersHTML()+'</div>'+
-    fld('Note',txt('note',pin.note,'Interior pool, rim break…'))+
-    (isNew?'':'<button class="btn dgr" data-a="pin-del">Delete this mark</button>');
-  sheet(isNew?'What\'s at this spot?':'Edit mark',b,'pin-save');
+    '<div id="layerbox" role="group" aria-label="Glazes in application order">'+layersHTML()+'</div>'+
+    '<label class="mark-note"><span>Note</span>'+txt('note',pin.note,'Interior pool, rim break…')+'</label>'+
+    (isNew?'':'<button class="remove-mark" data-a="pin-del">Delete mark</button>');
+  sheet(isNew?'Add mark':'Edit mark',b,'pin-save');
+  document.querySelector('#modal .sheet').classList.add('editor','mark-editor');
 }
 function layersHTML(){
-  return draft.layers.map((l,i)=>
-    '<div class="lyr">'+
-      '<div class="top"><span class="n">'+(i===0?'first':(i===draft.layers.length-1?'last':'then'))+'</span>'+
-      (draft.layers.length>1?'<button class="x" data-a="layer-del" data-i="'+i+'" aria-label="Remove layer">&times;</button>':'')+
-      '</div>'+
-      '<input class="in" type="text" data-l="name" data-i="'+i+'" data-sugg="mat" value="'+esc(l.name)+'"'+
-        ' placeholder="Glaze name" autocapitalize="words" autocomplete="off">'+
-      '<div class="sugg"></div>'+
-      '<div class="two" style="margin-top:8px">'+
-        '<input class="in" type="text" inputmode="decimal" data-l="coats" data-i="'+i+'" value="'+esc(l.coats)+'" placeholder="Coats">'+
-        '<select class="in" data-l="method" data-i="'+i+'">'+opts([{v:'',l:'Method'}].concat(METHODS),l.method)+'</select>'+
-      '</div>'+
-    '</div>').join('')+
-    '<button class="btn sec" data-a="layer-add" style="margin-bottom:14px">+ Add a layer on top</button>';
+  const many=draft.layers.length>1;
+  const methods=[{v:'',l:'Select'},...METHODS.map(m=>({v:m,l:m[0].toUpperCase()+m.slice(1)}))];
+  return '<div class="'+(many?'multi':'single')+'">'+
+    '<div class="layer-grid layer-labels" aria-hidden="true"><span>Glaze</span><span class="coats">Coats</span><span>Method</span></div>'+
+    draft.layers.map((l,i)=>{
+      const label=many?' · layer '+(i+1):'';
+      return '<div class="lyr" role="group" aria-label="Glaze layer '+(i+1)+'">'+
+        '<div class="layer-grid">'+
+          (many?'<span class="index" aria-hidden="true">'+(i+1)+'</span>':'')+
+          '<input class="in" type="text" data-l="name" data-i="'+i+'" data-sugg="mat" data-nofocus value="'+esc(l.name)+'"'+
+            ' aria-label="Glaze name'+label+'" placeholder="Glaze name" autocapitalize="words" autocomplete="off">'+
+          '<input class="in coats" type="text" inputmode="decimal" data-l="coats" data-i="'+i+'" value="'+esc(l.coats)+'" aria-label="Coats'+label+'" placeholder="1">'+
+          '<div class="method"><select class="in" data-l="method" data-i="'+i+'" aria-label="Method'+label+'">'+
+            opts(methods,l.method)+'</select>'+galleryIcons.down+'</div>'+
+          (many?'<button class="remove-layer" data-a="layer-del" data-i="'+i+'" aria-label="Remove layer '+(i+1)+'">'+galleryIcons.close+'</button>':'')+
+        '</div><div class="sugg"></div></div>';
+    }).join('')+'</div>'+
+    '<button class="add-layer" data-a="layer-add">'+galleryIcons.plus+'Add layer</button>';
 }
 /* suggestion chips under glaze/clay name inputs — tap to fill */
 function renderSugg(el){
-  const box=el.nextElementSibling;
+  const isGlaze=el.dataset.l==='name';
+  const box=isGlaze?el.closest('.lyr').querySelector('.sugg'):document.getElementById('clay-matches');
   if(!box||!box.classList.contains('sugg')) return;
   const names=(el.dataset.sugg==='clay'?S.clays:S.materials).map(x=>x.name).filter(has);
   const q=el.value.trim().toLowerCase();
   const list=names.filter(n=>!q||n.toLowerCase().includes(q)).slice(0,8);
   const exact=q&&list.length===1&&list[0].toLowerCase()===q;
   box.innerHTML=exact?'':list.map(n=>
-    '<button type="button" class="chip" data-a="sugg-pick" data-v="'+esc(n)+'">'+esc(n)+'</button>').join('');
+    '<button type="button" data-a="sugg-pick" data-v="'+esc(n)+'">'+galleryIcons.next+esc(n)+'</button>').join('');
 }
 document.addEventListener('focusin',e=>{
+  document.querySelectorAll('.editor .sugg:not(:empty)').forEach(box=>{
+    const inp=box.closest('.lyr')?.querySelector('[data-l=name]')||document.getElementById('piece-clay');
+    if(!box.contains(e.target)&&inp!==e.target) box.replaceChildren();
+  });
   if(e.target.dataset&&e.target.dataset.sugg) renderSugg(e.target);
 });
 function syncLayers(){
@@ -1795,7 +1939,7 @@ document.addEventListener('click',async ev=>{
       redrawLayers(); break;
     }
     case 'sugg-pick': {
-      const inp=el.parentElement.previousElementSibling;
+      const inp=el.closest('.lyr')?.querySelector('[data-l=name]')||document.getElementById('piece-clay');
       if(inp&&inp.dataset.sugg){
         inp.value=el.dataset.v;
         if(inp.dataset.l) syncLayers();
@@ -1918,11 +2062,9 @@ document.addEventListener('click',async ev=>{
       closeSheet();
       if(S.matType==='Clay') clayForm(null);
       else {
-        document.getElementById('modal').innerHTML=
-          '<div class="sheet"><div class="sh"><button data-a="sheet-close">Cancel</button>'+
-          '<h2>Add what?</h2><span style="width:52px"></span></div><div class="sb">'+
-          '<button class="btn" data-a="mat-new-surface" style="margin-bottom:10px">Glaze or other surface material</button>'+
-          '<button class="btn sec" data-a="clay-new">Clay body</button></div></div>';
+        recordSheet('Add material',
+          '<button class="line-action" data-a="mat-new-surface">Glaze or other surface material'+galleryIcons.next+'</button>'+
+          '<button class="line-action" data-a="clay-new">Clay body'+galleryIcons.next+'</button>');
       }
       break;
     }
@@ -1937,7 +2079,8 @@ document.addEventListener('click',async ev=>{
     case 'recipe-toggle': syncRecipe(); S.recipeOpen=!S.recipeOpen; {
         const box=document.getElementById('recipebox');
         box.hidden=!S.recipeOpen; redrawRecipe();
-        el.querySelector('span').innerHTML=S.recipeOpen?'&#9662;':'&#9656;';
+        el.setAttribute('aria-expanded',String(S.recipeOpen));
+        if(S.recipeOpen) el.scrollIntoView({block:'start'});
       } break;
     case 'recipe-add': syncRecipe(); draft.recipe.push({material:'',pct:''}); redrawRecipe(); break;
     case 'recipe-del': syncRecipe(); draft.recipe.splice(+el.dataset.i,1);
@@ -1945,7 +2088,12 @@ document.addEventListener('click',async ev=>{
     case 'mat-photo': {
       const ids=await pickImages(false);
       if(ids[0]){ draft.imageId=ids[0]; const v=readForm(document.getElementById('modal'));
-        const cur=matById(v.id)||{}; matForm(Object.assign({},cur,v,{imageId:ids[0],recipe:draft.recipe})); draft.imageId=ids[0]; }
+        syncRecipe();
+        const cur=matById(v.id)||{},wasOpen=S.recipeOpen;
+        matForm(Object.assign({},cur,v,{imageId:ids[0],recipe:draft.recipe})); draft.imageId=ids[0];
+        S.recipeOpen=wasOpen;
+        document.querySelector('[data-a=recipe-toggle]').setAttribute('aria-expanded',String(wasOpen));
+        document.getElementById('recipebox').hidden=!wasOpen; }
       break;
     }
     case 'clay-photo': {
@@ -2002,11 +2150,11 @@ document.addEventListener('click',async ev=>{
       const takens=ids.map(x=>importTaken[x]).filter(Boolean);
       await dbPut('pieces',{id:pid,name:'',clayId:'',stage:'Thrown',notes:'',photos:ids,pins:[],
         created:Date.now(),taken:takens.length?Math.min.apply(null,takens):null,updated:Date.now()});
-      clearPieceFilters(); S.q=''; await loadAll(); open('piece',pid); toast('Piece added');
+      clearPieceFilters(); S.q=''; S.freshPiece=pid; await loadAll(); open('piece',pid); toast('Piece added');
       break;
     }
     case 'open-piece': gallery.scroll=window.scrollY; open('piece',id); break;
-    case 'piece-edit': pieceForm(pieceById(id)); break;
+    case 'piece-edit': pieceForm(pieceById(id),S.freshPiece===id); break;
     case 'piece-save': await pieceSave(); break;
     case 'piece-del':
       if(!confirm('Delete this piece and its marks?')) break;
@@ -2071,6 +2219,7 @@ document.addEventListener('click',async ev=>{
 /* search input */
 document.addEventListener('input',e=>{
   const el=e.target;
+  if(el.matches('.swatch-action input')) el.previousElementSibling.style.setProperty('--sample',el.value);
   if(el.dataset&&el.dataset.a==='q'){
     S.q=el.value;
     const app=document.getElementById('app');

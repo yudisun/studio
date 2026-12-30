@@ -56,10 +56,8 @@ a{color:var(--accent)}
 .wrap{padding:0 16px}
 .iconbtn,.cancel-selection{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;font-size:20px}
 .hdr .iconbtn svg,.hdr .cancel-selection svg{width:19px;height:19px}
-.backbtn,.editpill{font-size:13px;font-weight:400;min-height:44px;min-width:44px}
+.editpill{font-size:13px;font-weight:400;min-height:44px;min-width:44px}
 .editpill{padding:0 5px}
-.backbtn{display:flex;align-items:center;gap:5px;padding:0 16px;color:var(--fg2)}
-.backbtn svg{width:15px;height:15px}
 button svg{display:block;flex-shrink:0;pointer-events:none}
 button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
 
@@ -151,7 +149,8 @@ button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
 .grid .cell img,.library .tile img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .grid .cell .placeholder{position:absolute;inset:0;padding:8px;display:grid;place-items:center;overflow-wrap:anywhere}
 .library{gap:18px 12px;padding:0 17px}
-.library.references{row-gap:15px}
+.library.references{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0}
+.library.references .tile{margin:0;border-radius:0}
 .library button{text-align:left;align-self:start;min-width:0;position:relative}
 .library .tile{margin-bottom:7px}
 .library .name,.library .meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -162,36 +161,99 @@ button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
   .sheet{width:100%;max-width:610px;margin-inline:auto}
 }
 
-.lightbox{position:fixed;inset:0;z-index:60;background:#000}
-.lightbox .lbtop{position:absolute;top:0;left:0;right:0;z-index:2;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:calc(var(--safe-t) + 10px) 12px 14px;
-  color:#fff;background:linear-gradient(#000c,#0000)}
-.lbcount{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;color:#dbdad4}
-.lbmenu{position:absolute;top:calc(var(--safe-t) + 62px);right:12px;z-index:3;
-  background:rgba(28,28,28,.97);border-radius:14px;overflow:hidden;min-width:170px;
-  box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.lbmenu button{display:block;width:100%;text-align:left;padding:15px 18px;
-  color:#ffb3a6;font-size:15px;font-weight:600;min-height:var(--tap)}
-/* images render full-width in a crop window (~2:3 max, like a feed crop); taller
-   ones are cropped and pan vertically inside. Notes always sit on solid black
-   below the crop. ALL vertical positioning happens in fit() from measured pixels
-   — CSS env()/calc() viewport math has burned us twice on iOS. */
-.lightbox .lbstage{position:absolute;inset:0;overflow:hidden}
-.lightbox .crop{position:relative;width:100%;overflow:hidden;touch-action:none;
-  max-height:min(calc(100vw*1.5), calc(100vh - var(--safe-t) - var(--safe-b) - 254px))}
-.lightbox .crop img{width:100%;height:auto;display:block;
+/* One floating viewer for collections. The grid remains in place underneath. */
+html:has(#viewer:not([hidden])),html:has(#modal:not(:empty)){overflow:hidden;overscroll-behavior:none}
+#viewer[hidden]{display:none}
+#viewer{
+  --inset-top:max(22px,var(--safe-t),var(--status-edge,0px));
+  --inset-bottom:calc(var(--dock) + 10px);
+  --dim:.32;--soften:2px;--gutter:14px;
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+  padding:var(--inset-top) var(--gutter) var(--inset-bottom);grid-template-rows:minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);background:rgba(28,27,23,var(--dim));
+  -webkit-backdrop-filter:blur(var(--soften));backdrop-filter:blur(var(--soften));
+  overscroll-behavior:contain}
+#viewer .pane{display:flex;flex-direction:column;position:relative;
+  max-height:100%;min-height:0;width:min(100%,495px);border-radius:21px;
+  background:var(--bg);box-shadow:0 6px 40px #19171025;overflow:hidden}
+#viewer[data-kind=piece] .pane{height:min(95%,780px)}
+#viewer .viewer-dismiss,#viewer .viewer-info{position:absolute;display:grid;place-items:center;
+  width:48px;height:48px;bottom:calc(var(--nav-pad) + 4px);left:calc(50% - 24px);z-index:2;
+  border-radius:50%;background:var(--bg);color:var(--fg);box-shadow:0 1px 5px #1f1a1814}
+#viewer .viewer-dismiss svg{width:22px;height:22px}
+#viewer .viewer-info{left:auto;right:var(--gutter);width:44px;height:44px;bottom:calc(var(--nav-pad) + 6px)}
+#viewer .viewer-info[hidden]{display:none}
+#viewer .viewer-info svg{width:20px;height:20px}
+#viewer .viewer-info[aria-pressed=true]{color:var(--bg);background:var(--fg)}
+body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
+.pane-head .viewer-caption{grid-column:2}
+.pane-head>.editpill{grid-column:3}
+.pane-head{position:relative;display:grid;align-items:center;grid-template-columns:1fr minmax(0,4fr) 1fr;
+  flex:none;padding:11px 6px 4px;min-height:62px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pane-head:before{content:"";position:absolute;top:8px;left:calc(50% - 15px);
+  width:30px;height:3px;border-radius:4px;background:#d6d4cc}
+.pane-head .iconbtn{justify-self:start}
+.pane-head svg{width:19px;height:19px}
+.pane-head .editpill,.pane-head .more{justify-self:end}
+.pane-head .editpill{white-space:nowrap;justify-content:end;margin-right:4px}
+.pane-head .viewer-caption{padding-block:7px;min-width:0;text-align:center;pointer-events:none}
+.pane-head h2{margin:0;line-height:20px;font-size:15px;letter-spacing:-.25px;font-weight:500;
+  overflow-wrap:anywhere;max-height:60px;overflow:auto;pointer-events:auto}
+.pane-head .sub{font-size:11px;line-height:16px;color:var(--fg3);margin-top:1px}
+.pane-content{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;overflow-anchor:none}
+.pane-content::-webkit-scrollbar{display:none}
+.pane-content>.wrap{padding:0 14px 18px}
+.pane .photostage,.pane .crop,.pane .specimen{border:none;border-radius:9px}
+.pane .photostage:not(:has(img[src])){aspect-ratio:1}
+.pane .mark-actions{display:flex;gap:8px;margin:9px 0 0}
+.pane .mark-actions .btn:first-child{flex:1}
+.pane .mark-actions .sec{flex:none;width:50px}
+.pane .pinrow .num,.pane .pin{font-size:11px;font-weight:500}
+.pane .sect{font-size:13px;font-weight:500;margin:15px 0 6px}
+.pane .strip{padding-top:12px}
+.pane .strip .th,.pane .strip .add{width:56px;height:56px}
+.pane .strip .thx{top:-4px;right:-4px;width:20px;height:20px;background:#383831e6}
+.pane .strip .add{background:var(--bg3);border:0;font-size:18px}
+.pane .strip .add svg{width:19px;height:19px}
+.pane .specimen{width:100%;display:block;height:86px;background:center/cover no-repeat;margin:0 0 16px}
+.pane .specimen img{width:100%;display:block;border-radius:inherit}
+.pane .specimen:has(img){height:auto;min-height:100px}
+.pane .infogrid{row-gap:12px}
+.pane .row{padding-inline:0}
+.pane .row .chev{font-size:16px}
+.pane .row .nm,.pane .row .mt{font-size:13px;font-weight:400}
+.pane .row .mt{font-size:11px}
+.pane .btn.dgr{margin-top:6px}
+.pane .btn.dgr[hidden]{display:none}
+#viewer[data-kind=inspo] .pane{max-width:535px;border-radius:12px}
+#viewer[data-kind=inspo]:not(.info-open) .pane-head,#viewer:not(.info-open) .lbbot{display:none}
+#viewer[data-kind=inspo] .lightbox{padding:0}
+#viewer[data-kind=inspo] .crop{border-radius:0;background:transparent}
+#viewer[data-kind=inspo] .crop img{max-height:calc(100dvh - var(--inset-top) - var(--inset-bottom));object-fit:contain}
+#viewer.info-open[data-kind=inspo] .crop img{max-height:max(110px,calc(100dvh - var(--inset-top) - var(--inset-bottom) - 168px))}
+#viewer .lbbot{padding:0 14px 10px}
+.pane-head .reference-index{font-size:13px;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums}
+.lbmenu{position:absolute;top:52px;right:13px;z-index:3;background:var(--bg);border-radius:12px;overflow:hidden;
+  box-shadow:0 4px 24px #19171030}
+.lbmenu button{display:block;width:100%;text-align:left;padding:13px 18px;color:var(--danger);min-height:44px}
+.lightbox{padding:0 14px 8px}
+.lightbox .crop{position:relative;overflow:hidden;touch-action:none;background:var(--bg3);
+  width:100%;display:flex;align-items:center;justify-content:center;min-height:48px}
+.lightbox .crop img{display:block;max-height:100%;width:100%;height:auto;object-fit:contain;user-select:none;
   transform-origin:center;transition:transform .18s}
-.lightbox.editing .lbbot{background:#000}
-.lightbox .lbbot{position:absolute;bottom:0;left:0;right:0;z-index:2;
-  padding:26px 16px calc(18px + var(--safe-b));color:#e8e2d8;background:linear-gradient(#0000,#000d)}
-.lbnote{width:100%;background:rgba(255,255,255,.13);border:0;border-radius:12px;
-  padding:12px 14px;min-height:44px;color:#fff;font:inherit;font-size:14.5px}
-.lbnote::placeholder{color:rgba(255,255,255,.55)}
-.lbtags{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;align-items:center;scrollbar-width:none}
+.lightbox .crop img:not([src]){aspect-ratio:1}
+.lbnote{width:100%;background:transparent;border:none;padding:10px 1px;min-height:44px;font-size:13px;line-height:18px}
+.lbnote::placeholder{color:var(--fg3)}
+.lbtags{display:flex;gap:5px;overflow-x:auto;align-items:center;scrollbar-width:none}
 .lbtags::-webkit-scrollbar{display:none}
-.lbtags .chip{flex:none;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;min-height:38px}
-.lbtags .chip[aria-pressed="true"]{background:var(--bg);color:var(--fg);font-weight:500}
+.lbtags .chip{flex:none;border:none;background:var(--bg3);min-height:32px;font-size:12px;
+  padding:5px 13px;color:var(--fg2);margin:6px 0}
+.lbtags .chip[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:400}
+.lbtags .chip[data-a=lbtag-new]{background:none;font-size:13px}
+@media (max-height:480px){#viewer{--inset-top:max(6px,var(--safe-t),var(--status-edge,0px))}
+  #viewer .pane{max-width:360px}}
+@media (prefers-reduced-motion:reduce){.lightbox .crop img,.sheet{transition:none;animation:none}}
+@media (prefers-reduced-transparency:reduce){#viewer{--dim:.55;--soften:0px}}
 .grid .cell,.library button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .sel img{opacity:.68}
 .ck{position:absolute;top:8px;right:8px;width:21px;height:21px;border-radius:50%;z-index:2;
@@ -204,9 +266,6 @@ button:focus-visible{outline:2px solid var(--fg3);outline-offset:1px}
 #app:has(.selbar){padding-bottom:calc(var(--dock) + 82px)}
 .lbnav{position:absolute;top:0;bottom:0;width:34%;z-index:1}
 .lbnav.l{left:0}.lbnav.r{right:0}
-.lightbox .iconbtn{background:rgba(255,255,255,.16);color:#fff}
-.lbbtn{background:rgba(255,255,255,.16);color:#fff;font-weight:750;font-size:12px;flex:none;
-  letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:11px 16px;min-height:40px}
 
 /* ---------- piece cards ---------- */
 .piece-list{padding:0 16px}
@@ -433,7 +492,15 @@ input[type=color].in{padding:5px;height:var(--tap)}
 <div id="status-edge" aria-hidden="true"></div>
 <div id="app"></div>
 <nav id="tabs" aria-label="Studio tabs"></nav>
-<div id="modal"></div>
+<div id="viewer" role="dialog" aria-modal="true" hidden>
+  <button class="viewer-dismiss" data-a="viewer-close" aria-label="Close"></button>
+  <button class="viewer-info" data-a="viewer-info" aria-label="Photo details" aria-pressed="false" hidden></button>
+  <section class="pane">
+    <header class="pane-head"></header>
+    <div class="pane-content"></div>
+  </section>
+</div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div>
 <input type="file" id="filepick" accept="image/*" multiple hidden>
 <input type="file" id="jsonpick" accept="application/json,.json" hidden>
 
@@ -655,10 +722,10 @@ document.getElementById('filepick').addEventListener('change',async e=>{
    ================================================================== */
 const S={
   tab:'pieces',
-  route:null,           // {name:'piece'|'material'|'clay', id}
+  detail:null,          // {name:'piece'|'material'|'clay', id}
   materials:[], clays:[], pieces:[], inspo:[],
   q:'', matType:'All', inspoTag:'All', inspoSel:null,
-  lightbox:null,        // {ids:[], i:0, ctx:'inspo'}
+  lightbox:null,        // {items, i}
   photoIdx:0, pinMode:false, activePin:null, showPins:true,
   comboOpen:null, recipeOpen:false
 };
@@ -747,25 +814,144 @@ function renderTabs(){
   }).join('');
 }
 
-function render(){
-  const app=document.getElementById('app');
-  let html='';
-  if(S.route&&S.route.name==='piece')         html=viewPiece(pieceById(S.route.id));
-  else if(S.route&&S.route.name==='material') html=viewMaterial(matById(S.route.id));
-  else if(S.route&&S.route.name==='clay')     html=viewClay(clayById(S.route.id));
-  else if(S.tab==='inspo')     html=viewInspo();
-  else if(S.tab==='materials') html=viewMaterials();
-  else if(S.tab==='pieces')    html=viewPieces();
-  else                         html=viewBackup();
-  app.innerHTML=html;
+const app=document.getElementById('app'), viewer=document.getElementById('viewer');
+const pane=viewer.querySelector('.pane'), paneHead=viewer.querySelector('.pane-head');
+const paneBody=viewer.querySelector('.pane-content'), modal=document.getElementById('modal');
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let trigger=null, fromTile=null, closing=false, panelKey='', lastCollection=null;
+function setActiveLayer(){
+  const editing=!!modal.firstChild;
+  app.inert=document.getElementById('tabs').inert=editing||!viewer.hidden;
+  viewer.inert=editing;
+}
+function collection(){
+  const page=S.tab==='pieces'?viewPieces():S.tab==='materials'?viewMaterials():S.tab==='inspo'?viewInspo():viewBackup();
+  app.innerHTML=page;
+  lastCollection=S.pieces;
   renderTabs();
-  renderLightbox();
-  const zst=app.querySelector('.photostage .zw');
-  if(zst) attachStageZoom(zst.parentElement);
-  const strip=app.querySelector('.strip');
-  if(strip&&S.route&&S.route.name==='piece') attachStripDrag(strip);
   hydrate(app);
-  hydrate(document.getElementById('modal'));
+}
+function render(){
+  if(S.lightbox){renderLightbox();return;}
+  if(!S.detail){collection();return;}
+  const {name,id}=S.detail;
+  if(name==='piece') viewPiece(pieceById(id));
+  if(name==='material') viewMaterial(matById(id));
+  if(name==='clay') viewClay(clayById(id));
+}
+function rememberTile(el){
+  trigger=el;
+  fromTile=el?.getBoundingClientRect();
+}
+function tileMotion(){
+  const b=pane.getBoundingClientRect(), a=fromTile;
+  if(!a || a.bottom<0 || a.top>innerHeight) return 'translateY(25px) scale(.96)';
+  const x=(a.left+a.width/2-b.left-b.width/2)*.24;
+  const y=(a.top+a.height/2-b.top-b.height/2)*.24;
+  return 'translate('+x+'px,'+y+'px) scale(.88)';
+}
+function panel(kind,key,title,subtitle,action,content,restore){
+  const entering=viewer.hidden;
+  const same=panelKey===key;
+  const scroll=restore??(same?paneBody.scrollTop:0);
+  const oldStrip=same?paneBody.querySelector('.strip')?.scrollLeft:0;
+  const wasFocused=viewer.contains(document.activeElement);
+  const prior=wasFocused?document.activeElement.dataset.a:null;
+  panelKey=key;
+  viewer.dataset.kind=kind;
+  viewer.hidden=false;
+  const info=viewer.querySelector('.viewer-info');
+  info.hidden=kind!=='inspo';
+  info.innerHTML=navIcon(['M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0','M12 11v5M12 7.5v.1']);
+  viewer.querySelector('.viewer-dismiss').innerHTML=galleryIcons.close;
+  viewer.setAttribute('aria-label',kind==='inspo'?'Reference photo '+title:title);
+  paneHead.innerHTML=
+    '<div class="viewer-caption"><h2 id="viewer-title"'+(kind==='inspo'?' class="reference-index"':'')+'>'+esc(title)+'</h2>'+
+    (subtitle?'<div class="sub">'+esc(subtitle)+'</div>':'')+'</div>'+action;
+  paneBody.innerHTML=content;
+  setActiveLayer();
+  const stage=paneBody.querySelector('.photostage .zw');
+  if(stage) attachStageZoom(stage.parentElement);
+  const strip=paneBody.querySelector('.strip');
+  if(strip){attachStripDrag(strip);strip.scrollLeft=oldStrip||0;}
+  paneBody.scrollTop=scroll;
+  hydrate(paneBody);
+  if(!modal.firstChild&&(entering||!same||wasFocused)){
+    const focusTarget=same&&prior&&viewer.querySelector('[data-a="'+prior+'"]');
+    if(navigator.userActivation?.hasBeenActive!==false) (focusTarget||viewer.querySelector('.viewer-dismiss')).focus({preventScroll:true});
+  }
+  if(entering&&!reduceMotion()){
+    viewer.animate([{opacity:0},{opacity:1}],{duration:160});
+    pane.animate([{transform:tileMotion()},{transform:'none'}],{duration:235,easing:'cubic-bezier(.16,.75,.22,1)'});
+  }
+}
+function openDetail(name,id,el){
+  if(closing) return;
+  const parent=S.detail;
+  if(parent) parent.scroll=paneBody.scrollTop;
+  else rememberTile(el);
+  S.detail={name,id,parent};
+  S.photoIdx=0; S.pinMode=false; S.activePin=null; S.showPins=true; S.comboOpen=null;
+  render();
+}
+function viewRecord(label,subtitle,edit,body){
+  const info=S.detail;
+  panel(info.name,info.name+':'+info.id,label,subtitle,edit,'<div class="wrap">'+body+'</div>',info.scroll);
+  delete info.scroll;
+}
+function dismiss(instant=false){
+  if(closing||viewer.hidden||modal.firstChild) return;
+  if(viewer.contains(document.activeElement)) document.activeElement.blur();
+  if(S.detail?.parent){
+    S.detail=S.detail.parent;
+    pane.style.transform='';
+    render();
+    return;
+  }
+  closing=true;
+  const finish=()=>{
+    S.lightbox=null; S.detail=null; S.pinMode=false; panelKey='';
+    viewer.hidden=true; viewer.classList.remove('info-open');
+    viewer.querySelector('.viewer-info').setAttribute('aria-pressed','false');
+    pane.style.transform='';
+    paneBody.replaceChildren(); paneHead.replaceChildren();
+    if(lastCollection!==S.pieces) collection();
+    setActiveLayer();
+    const el=trigger;
+    trigger=null; fromTile=null; closing=false;
+    const target=el?.isConnected?el:[...app.querySelectorAll('[data-a]')].find(x=>
+      x.dataset.a===el?.dataset.a&&x.dataset.id===el?.dataset.id&&x.dataset.i===el?.dataset.i);
+    (target||document.querySelector('#tabs [aria-current=true]'))?.focus({preventScroll:true});
+  };
+  if(instant||reduceMotion()){ finish();return; }
+  const motion=pane.style.transform?'translateY(95%)':tileMotion();
+  pane.animate([{transform:getComputedStyle(pane).transform},{transform:motion}],{duration:170,easing:'ease-in'});
+  viewer.animate([{opacity:1},{opacity:0}],{duration:165}).finished.then(finish,finish);
+}
+viewer.addEventListener('click',e=>{if(e.target===viewer)dismiss();});
+/* Pull the top edge down to close. A scroll inside the photo or editor is independent. */
+let pull=null;
+paneHead.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button,input')||e.button!==0||closing||pull) return;
+  pull={id:e.pointerId,start:e.clientY,dy:0};
+  paneHead.setPointerCapture(e.pointerId);
+});
+paneHead.addEventListener('pointermove',e=>{
+  if(pull?.id!==e.pointerId) return;
+  pull.dy=Math.max(0,e.clientY-pull.start);
+  pane.style.transform='translateY('+pull.dy+'px)';
+});
+function releasePull(e){
+  if(pull?.id!==e.pointerId) return;
+  const close=e.type==='pointerup'&&pull.dy>60;
+  pull=null;
+  if(close){dismiss();return;}
+  if(!reduceMotion()) pane.animate([{transform:pane.style.transform},{transform:'none'}],{duration:140});
+  pane.style.transform='';
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])paneHead.addEventListener(type,releasePull);
+function go(tab){
+  clearPieceFilters(); S.tab=tab; S.q=''; S.inspoSel=null; window.scrollTo(0,0); render();
 }
 /* in-place pinch zoom on the piece photo — pins counter-scale via --pz */
 function attachStageZoom(stage){
@@ -822,7 +1008,7 @@ function attachStageZoom(stage){
 }
 /* hold-and-drag photo reorder, like iOS Photos */
 function attachStripDrag(strip){
-  const HOLD=280, W=69; /* 62px thumb + 7px gap */
+  const HOLD=280, W=63; /* 56px thumb + 7px gap */
   let timer=null, el=null, i0=0, x0=0, y0=0, active=false, others=null;
   const wrap=t=>t&&t.closest('.thw');
   const idxOf=w=>+w.querySelector('.th').dataset.i;
@@ -850,7 +1036,7 @@ function attachStripDrag(strip){
     el=null; others=null; active=false;
     setTimeout(()=>{ window.__dragLock=false; },350);
     if(to===from) return;
-    const p=pieceById(S.route.id); if(!p) return;
+    const p=pieceById(S.detail.id); if(!p) return;
     const photos=(p.photos||[]).slice();
     const [ph]=photos.splice(from,1); photos.splice(to,0,ph);
     await dbPut('pieces',Object.assign({},p,{photos,updated:Date.now()}));
@@ -886,12 +1072,6 @@ function attachStripDrag(strip){
     document.addEventListener('mouseup',mu);
   });
 }
-function go(tab){ clearPieceFilters(); S.tab=tab; S.route=null; S.q=''; S.inspoSel=null; window.scrollTo(0,0); render(); }
-function open(name,id){
-  S.route={name,id}; S.photoIdx=0; S.pinMode=false; S.activePin=null; S.showPins=true; S.comboOpen=null;
-  window.scrollTo(0,0); render();
-}
-function back(){ S.route=null; render(); if(S.tab==='pieces') window.scrollTo(0,gallery.scroll); }
 
 /* ------------------------------------------------------------------
    INSPO
@@ -948,9 +1128,7 @@ function viewInspo(){
     return '<button data-a="inspo-open" data-i="'+i+'" aria-label="'+esc(caption||tags||('Reference '+(i+1)))+'"'+
       (sel?' aria-pressed="'+on+'"':'')+(on?' class="sel"':'')+'>'+
       '<span class="tile"><img data-img="'+esc(x.imageId)+'" alt=""></span>'+
-      (on?'<span class="ck" aria-hidden="true">&#10003;</span>':'')+
-      (caption?'<span class="name">'+esc(caption)+'</span>':'')+
-      (tags?'<span class="meta">'+esc(tags)+'</span>':'')+'</button>';
+      (on?'<span class="ck" aria-hidden="true">&#10003;</span>':'')+'</button>';
   }).join('')+'</div>';
   if(sel) h+='<div class="selbar"><button class="sb del" data-a="inspo-sel-del">Delete</button>'+
     '<span style="flex:1"></span><button class="sb tag" data-a="inspo-sel-tag">Tag</button></div>';
@@ -999,70 +1177,29 @@ function lbTagRow(it){
   ).join('')+'<button class="chip" data-a="lbtag-new">+ tag</button>';
 }
 function renderLightbox(){
-  const old=document.querySelector('.lightbox'); if(old) old.remove();
   if(!S.lightbox) return;
   const {items,i}=S.lightbox;
-  const it=items[i]; if(!it) { S.lightbox=null; return; }
-  const d=document.createElement('div'); d.className='lightbox';
-  d.innerHTML=
-    '<div class="lbtop">'+
-      '<button class="iconbtn" data-a="lb-close" aria-label="Close">&times;</button>'+
-      '<div class="lbcount">'+(i+1)+' / '+items.length+'</div>'+
-      '<button class="iconbtn" data-a="lb-menu" aria-label="More">&#8943;</button>'+
-    '</div>'+
-    '<div class="lbmenu" hidden><button data-a="lb-del">Delete image</button></div>'+
-    '<div class="lbstage"><div class="crop" data-a="lb-zoom">'+
-      '<img data-img="'+it.imageId+'" alt="">'+
-      '<button class="lbnav l" data-a="lb-prev" aria-label="Previous"></button>'+
-      '<button class="lbnav r" data-a="lb-next" aria-label="Next"></button>'+
-    '</div></div>'+
-    '<div class="lbbot">'+
-      '<div class="lbtags">'+lbTagRow(it)+'</div>'+
-      '<input class="lbnote lbnotein" placeholder="Add a note&hellip;" value="'+esc(it.note||'')+'">'+
-    '</div>';
-  document.body.appendChild(d);
-  /* the note saves in place; tags toggle via the chip row */
+  const it=items[i]; if(!it){dismiss(true);return;}
+  const more='<button class="iconbtn more" data-a="lb-menu" aria-label="More">'+
+    navIcon(['M5 12h.2M12 12h.2M19 12h.2']).replace('1.6','3')+'</button>'+
+    '<div class="lbmenu" hidden><button data-a="lb-del">Delete image</button></div>';
+  const content='<div class="lightbox"><div class="crop">'+
+    '<img data-img="'+esc(it.imageId)+'" alt="'+esc(it.note||'Reference photo')+'" draggable="false">'+
+    (items.length>1?'<button class="lbnav l" data-a="lb-prev" aria-label="Previous reference"></button>'+
+      '<button class="lbnav r" data-a="lb-next" aria-label="Next reference"></button>':'')+'</div>'+
+    '<div class="lbbot"><input class="lbnote lbnotein" aria-label="Note" placeholder="Add a note" value="'+esc(it.note||'')+'">'+
+      '<div class="lbtags">'+lbTagRow(it)+'</div></div></div>';
+  panel('inspo','inspo:'+it.id,(i+1)+' / '+items.length,'',more,content);
+  const d=paneBody.querySelector('.lightbox');
   const notein=d.querySelector('.lbnotein');
   notein.addEventListener('change',async e=>{
-    const rec=S.lightbox&&S.lightbox.items[S.lightbox.i]; if(!rec) return;
-    const prev=S.inspo.find(x=>x.id===rec.id); if(!prev) return;
-    await dbPut('inspo',Object.assign({},prev,{note:e.target.value}));
-    rec.note=e.target.value; await loadAll();
-    if(!S.lightbox&&S.tab==='inspo') render();
+    const current=S.inspo.find(x=>x.id===it.id);
+    if(!current)return;
+    current.note=it.note=e.target.value;
+    await dbPut('inspo',current);
+    await loadAll();
+    if(!S.lightbox&&S.tab==='inspo')render();
   });
-  /* the panel goes opaque while typing in any of its fields */
-  d.addEventListener('focusin',e=>{
-    if(e.target.tagName==='INPUT'&&e.target.closest('.lbbot')) d.classList.add('editing');
-  });
-  d.addEventListener('focusout',()=>{
-    setTimeout(()=>{
-      const a=document.activeElement;
-      if(!(a&&a.closest&&a.closest('.lbbot'))) d.classList.remove('editing');
-    },120);
-  });
-  /* size the crop window in JS — the CSS min()/env() chain silently fails on iOS,
-     and measuring also lets the crop shrink when the keyboard opens */
-  const crop=d.querySelector('.crop'), lbtopEl=d.querySelector('.lbtop'), lbbotEl=d.querySelector('.lbbot');
-  const fit=()=>{
-    if(!document.body.contains(crop)) return;
-    const topH=lbtopEl.offsetHeight, botH=lbbotEl.offsetHeight;
-    const room=window.innerHeight-topH-botH-12;
-    /* cap at 3:4 and at 85% of the room — a taller cap eats all the space
-       between the bars on a phone and the centering becomes invisible */
-    crop.style.maxHeight=Math.max(160,Math.min(window.innerWidth*4/3,room*.85))+'px';
-    /* stage spans the full viewport; place the crop below the bar, centered in
-       the space between the bars — measured pixels only, no CSS viewport math */
-    crop.style.marginTop=(topH+6+Math.max(0,(room-crop.offsetHeight)/2))+'px';
-  };
-  if(window.__lbFit) window.removeEventListener('resize',window.__lbFit);
-  window.__lbFit=fit;
-  window.addEventListener('resize',fit);
-  fit(); setTimeout(fit,60);
-  /* the img src arrives asynchronously (hydrate) — recenter once it has real size */
-  crop.querySelector('img').addEventListener('load',fit);
-  d.addEventListener('focusin',()=>setTimeout(fit,60));
-  d.addEventListener('focusout',()=>setTimeout(fit,180));
-  hydrate(d);
   attachLightboxGestures(d);
 }
 function attachLightboxGestures(d){
@@ -1070,7 +1207,7 @@ function attachLightboxGestures(d){
   let z=1,ox=0,oy=0,sx=0,sy=0,drag=false,basePan=false,lastTap=0;
   let pinchD=0,pinchZ=1;
   const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  const overflow=()=>img.offsetHeight-stage.clientHeight; /* cropped-off pixels */
+  const overflow=()=>img.offsetHeight-stage.clientHeight;
   const clampBase=()=>{ ox=0; oy=Math.min(0,Math.max(-Math.max(0,overflow()),oy)); };
   const apply=()=>{
     img.style.transform=(z===1&&!ox&&!oy)?'':'translate('+ox+'px,'+oy+'px) scale('+z+')';
@@ -1090,7 +1227,7 @@ function attachLightboxGestures(d){
     lastTap=t;
     if(z>1){ drag=true; sx=e.touches[0].clientX-ox; sy=e.touches[0].clientY-oy; return; }
     nl=null; nsx=e.touches[0].clientX; nsy=e.touches[0].clientY; nlx=nsx;
-    canSwipe=nsx>34; /* the far left edge belongs to swipe-to-close */
+    canSwipe=true;
     panY0=e.touches[0].clientY-oy;
   },{passive:false});
   stage.addEventListener('touchmove',e=>{
@@ -1139,6 +1276,7 @@ function attachLightboxGestures(d){
 }
 function lbStep(n){
   if(!S.lightbox) return;
+  document.activeElement?.blur();
   const L=S.lightbox;
   L.i=(L.i+n+L.items.length)%L.items.length;
   renderLightbox();
@@ -1176,17 +1314,9 @@ function materialTile(m,clay){
 function viewMaterial(m){
   if(!m) return '<div class="empty">Gone.</div>';
   const used=S.pieces.filter(p=>(p.pins||[]).some(pn=>(pn.layers||[]).some(l=>l.materialId===m.id)));
-  let h='<button class="backbtn" data-a="back">'+galleryIcons.back+'Materials</button>'+
-    '<div class="hdr"><div style="flex:1"><h1>'+esc(m.name)+'</h1>'+
-    '<div class="sub">'+esc(m.type||'Glaze')+(has(m.cone)?' &middot; cone '+esc(m.cone):'')+'</div></div>'+
-    '<button class="editpill" data-a="mat-edit" data-id="'+m.id+'">Edit</button></div><div class="wrap">';
-  h+='<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">'+
-     '<span class="swatch" style="width:76px;height:76px;border-radius:5px;background-color:'+esc(m.colorHex||'#d8c9b2')+'"'+
-     (m.imageId?' data-img="'+m.imageId+'"':'')+'></span>'+
-     '<div style="font-size:13.5px;color:var(--fg2);line-height:1.5">'+
-       (m.imageId?'Your test tile':'Swatch color &mdash; add a test tile photo when you edit')+
-       (m.foodSafe?'<div style="margin-top:6px"><span class="tag">Food safe</span></div>':'')+
-     '</div></div>';
+  const edit='<button class="editpill" data-a="mat-edit" data-id="'+esc(m.id)+'">Edit</button>';
+  let h=specimen(m.imageId,m.colorHex,m.name);
+  if(m.foodSafe) h+='<div style="margin-bottom:14px"><span class="tag">Food safe</span></div>';
 
   const rows=[['Brand',m.brand],['Product code',m.code],['Cone',m.cone],
     ['Application',[has(m.coats)?m.coats:null,m.method].filter(has).join(' ')]].filter(r=>has(r[1]));
@@ -1212,19 +1342,21 @@ function viewMaterial(m){
   }else{
     h+='<div class="card"><div style="color:var(--fg3)">No pieces marked with this yet.</div></div>';
   }
-  h+='<div style="height:14px"></div><button class="btn dgr" data-a="mat-del" data-id="'+m.id+'">Delete material</button></div>';
-  return h;
+  h+='<button class="btn dgr" data-a="mat-del" data-id="'+esc(m.id)+'">Delete material</button>';
+  viewRecord(m.name,m.type||'Glaze',edit,h);
+}
+function specimen(photo,color,name){
+  const hex=/^#[0-9a-f]{6}$/i.test(color)?color:'var(--bg3)';
+  return '<span class="specimen" style="background-color:'+hex+'">'+
+    (photo?'<img data-img="'+esc(photo)+'" alt="'+esc(name)+'">':'')+'</span>';
 }
 function viewClay(c){
   if(!c) return '<div class="empty">Gone.</div>';
   const used=S.pieces.filter(p=>p.clayId===c.id);
-  let h='<button class="backbtn" data-a="back">'+galleryIcons.back+'Materials</button>'+
-    '<div class="hdr"><div style="flex:1"><h1>'+esc(c.name)+'</h1>'+
-    '<div class="sub">'+esc([c.type,c.coneRange].filter(has).join(' · '))+'</div></div>'+
-    '<button class="editpill" data-a="clay-edit" data-id="'+c.id+'">Edit</button></div><div class="wrap">';
+  const edit='<button class="editpill" data-a="clay-edit" data-id="'+esc(c.id)+'">Edit</button>';
+  let h=specimen(c.imageId,c.colorFiredHex,c.name);
   const rows=[['Supplier',c.supplier],['Type',c.type],['Cone range',c.coneRange],
     ['Raw color',c.colorRaw],['Fired color',c.colorFired]].filter(r=>has(r[1]));
-  if(c.imageId) h+='<div class="photostage" style="margin-bottom:12px"><img data-img="'+c.imageId+'" alt=""></div>';
   if(rows.length) h+='<div class="card"><dl class="infogrid">'+
     rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></div>';
   if(has(c.notes)) h+='<div class="sect">Notes</div><div class="card"><div style="padding:13px" class="note">'+esc(c.notes)+'</div></div>';
@@ -1234,8 +1366,8 @@ function viewClay(c){
       '<span class="swatch"'+(p.photos&&p.photos[0]?' data-img="'+p.photos[0]+'"':'')+'></span>'+
       '<span class="grow"><span class="nm">'+esc(pieceTitle(p))+'</span><span class="mt">'+esc(stageOf(p.stage))+'</span></span>'+
       '<span class="chev">&rsaquo;</span></button>').join('')+'</div>';
-  h+='<div style="height:14px"></div><button class="btn dgr" data-a="clay-del" data-id="'+c.id+'">Delete clay body</button></div>';
-  return h;
+  h+='<button class="btn dgr" data-a="clay-del" data-id="'+esc(c.id)+'">Delete clay body</button>';
+  viewRecord(c.name,'Clay body',edit,h);
 }
 
 /* ------------------------------------------------------------------
@@ -1243,11 +1375,11 @@ function viewClay(c){
    ------------------------------------------------------------------ */
 /* The Porcelain gallery is only a view of S.pieces. Selection never writes to the database. */
 const gallery={
-  view:'grid', clay:'', glaze:'', stage:'', order:'new', search:false, selection:null, subset:null, scroll:0
+  view:'grid', clay:'', glaze:'', stage:'', order:'new', search:false, selection:null, subset:null
 };
 function clearPieceFilters(){
   gallery.clay=''; gallery.glaze=''; gallery.stage=''; gallery.order='new'; gallery.search=false;
-  gallery.selection=null; gallery.subset=null; gallery.scroll=0;
+  gallery.selection=null; gallery.subset=null;
 }
 const galleryIcons={
   down:navIcon(['M6 9l6 6 6-6']),
@@ -1353,10 +1485,8 @@ function viewPiece(p){
   const stage=stageOf(p.stage);
   const dateStr=fmtStamp(pieceDate(p));
 
-  let h='<button class="backbtn" data-a="back">'+galleryIcons.back+'Pieces</button>'+
-    '<div class="hdr"><div style="flex:1"><h1>'+esc(pieceTitle(p))+'</h1>'+
-    (dateStr?'<div class="sub" style="margin-top:6px">'+esc(dateStr)+'</div>':'')+'</div>'+
-    '<button class="editpill" data-a="piece-edit" data-id="'+p.id+'">'+(S.freshPiece===p.id?'Add details':'Edit')+'</button></div><div class="wrap">';
+  const edit='<button class="editpill" data-a="piece-edit" data-id="'+esc(p.id)+'">'+(S.freshPiece===p.id?'Add details':'Edit')+'</button>';
+  let h='';
 
   const combos=pieceCombos(p);
   const comboIndex=pn=>combos.findIndex(c=>c.key===comboKey(pn));
@@ -1364,7 +1494,7 @@ function viewPiece(p){
     /* pins live OUTSIDE the transformed .zw (in .pinlayer) and are repositioned
        by attachStageZoom's apply() — inside the scaled layer they rasterize blurry */
     h+='<div class="photostage'+(S.pinMode?' pinning':'')+'" data-a="stage-tap" data-photo="'+photoId+'">'+
-       '<div class="zw"><img data-img="'+photoId+'" alt=""></div>'+
+       '<div class="zw"><img data-img="'+photoId+'" alt="'+esc(pieceTitle(p))+'"></div>'+
        (S.showPins?'<div class="pinlayer">'+pins.map(pn=>{
          const n=comboIndex(pn)+1; /* same combo = same number, everywhere */
          return '<button class="pin'+(S.activePin===pn.id?' on':'')+'" data-a="pin-open" data-pin="'+pn.id+'" '+
@@ -1376,7 +1506,7 @@ function viewPiece(p){
       h+='<div class="hintbar"><span>Tap the spot on the photo</span>'+
          '<button data-a="pin-cancel">Cancel</button></div>';
     }else{
-      h+='<div style="display:flex;gap:8px;margin-top:10px">'+
+      h+='<div class="mark-actions">'+
          '<button class="btn" data-a="pin-start" style="flex:1">Mark a glaze</button>'+
          (pins.length?'<button class="btn sec" data-a="pins-toggle" style="flex:none;width:58px" aria-label="Show or hide marks">'+(S.showPins?galleryIcons.eye:galleryIcons.hidden)+'</button>':'')+
          '</div>';
@@ -1384,10 +1514,10 @@ function viewPiece(p){
   }
   h+='<div class="strip">'+photos.map((id,i)=>
       '<span class="thw">'+
-      '<button class="th" data-a="photo-sel" data-i="'+i+'" data-img="'+id+'" aria-current="'+(i===idx)+'"></button>'+
+      '<button class="th" data-a="photo-sel" aria-label="Photo '+(i+1)+'" data-i="'+i+'" data-img="'+id+'" aria-current="'+(i===idx)+'"></button>'+
       (i===idx?'<button class="thx" data-a="photo-del" data-id="'+p.id+'" aria-label="Remove photo">&times;</button>':'')+
       '</span>'
-    ).join('')+'<button class="add" data-a="photo-add" data-id="'+p.id+'" aria-label="Add photo">+</button></div>'+
+    ).join('')+'<button class="add" data-a="photo-add" data-id="'+p.id+'" aria-label="Add photo">'+galleryIcons.plus+'</button></div>'+
     (photos.length>1?'<div class="orderhint" style="margin:2px 0 8px">Hold and drag to reorder &mdash; first photo is the cover.</div>':'');
 
   if(combos.length){
@@ -1420,8 +1550,8 @@ function viewPiece(p){
   if(rows.length) h+='<div class="sect">Details</div><div class="card"><dl class="infogrid">'+
     rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></div>';
   if(has(p.notes)) h+='<div class="sect">Notes</div><div class="card"><div style="padding:13px" class="note">'+esc(p.notes)+'</div></div>';
-  h+='<div style="height:14px"></div><button class="btn dgr" data-a="piece-del" data-id="'+p.id+'">Delete piece</button></div>';
-  return h;
+  h+='<button class="btn dgr" data-a="piece-del" data-id="'+esc(p.id)+'">Delete piece</button>';
+  viewRecord(pieceTitle(p),dateStr,edit,h);
 }
 function layersLabelHTML(ls){
   if(!ls||!ls.length) return '<span style="color:var(--fg3)">no layers noted</span>';
@@ -1591,14 +1721,22 @@ async function seed(){
 /* ==================================================================
    forms
    ================================================================== */
-function closeSheet(){ document.getElementById('modal').innerHTML=''; }
+let sheetTrigger=null;
+function closeSheet(){
+  modal.replaceChildren(); setActiveLayer();
+  if(sheetTrigger?.isConnected) sheetTrigger.focus({preventScroll:true});
+  sheetTrigger=null;
+}
 function sheet(title,bodyHTML,saveAction){
+  if(!modal.firstChild)sheetTrigger=document.activeElement;
   document.getElementById('modal').innerHTML=
     '<div class="sheet"><div class="sh">'+
-      '<button data-a="sheet-close">Cancel</button><h2>'+esc(title)+'</h2>'+
+      '<button data-a="sheet-close">Cancel</button><h2 id="sheet-title">'+esc(title)+'</h2>'+
       (saveAction?'<button data-a="'+saveAction+'">Save</button>':'<span style="width:52px"></span>')+
     '</div><div class="sb">'+bodyHTML+'</div></div>';
   hydrate(document.getElementById('modal'));
+  setActiveLayer();
+  modal.querySelector('[data-a=sheet-close]').focus({preventScroll:true});
   const first=document.querySelector('#modal .in');
   if(first&&first.tagName==='INPUT'&&first.type==='text'&&!first.hasAttribute('data-nofocus'))
     setTimeout(()=>first.focus(),120);
@@ -1788,7 +1926,7 @@ async function pieceSave(){
   const wasNew=!prev.id;
   S.freshPiece=null;
   draft=null; closeSheet(); await loadAll();
-  if(wasNew) open('piece',id); else render();
+  if(wasNew) openDetail('piece',id); else render();
   toast(createdClay?'Saved — added '+createdClay+' to clay bodies':'Saved');
 }
 
@@ -1936,7 +2074,7 @@ document.addEventListener('click',async ev=>{
     const x=Math.min(1,Math.max(0,(ev.clientX-box.left)/box.width));
     const y=Math.min(1,Math.max(0,(ev.clientY-box.top)/box.height));
     S.pinMode=false;
-    pinForm(pieceById(S.route.id),null,{photoId:el.dataset.photo,x,y});
+    pinForm(pieceById(S.detail.id),null,{photoId:el.dataset.photo,x,y});
     render();
     return;
   }
@@ -1958,7 +2096,10 @@ document.addEventListener('click',async ev=>{
       break;
     }
     case 'tab': go(el.dataset.k); break;
-    case 'back': back(); break;
+    case 'viewer-close': dismiss(); break;
+    case 'viewer-info':
+      el.setAttribute('aria-pressed',String(viewer.classList.toggle('info-open')));
+      break;
     case 'sheet-close': draft=null; closeSheet(); break;
 
     /* inspo */
@@ -2014,8 +2155,8 @@ document.addEventListener('click',async ev=>{
         if(it){ S.inspoSel.has(it.id)?S.inspoSel.delete(it.id):S.inspoSel.add(it.id); render(); }
         break;
       }
+      rememberTile(el);
       S.lightbox={items:inspoFiltered(),i:+el.dataset.i}; renderLightbox(); break;
-    case 'lb-close': S.lightbox=null; render(); break;
     case 'lb-prev': lbStep(-1); break;
     case 'lb-next': lbStep(1); break;
     case 'lbtag': {
@@ -2062,7 +2203,7 @@ document.addEventListener('click',async ev=>{
       if(!confirm('Delete this image?')) break;
       await deleteInspoItem(it);
       const items=inspoFiltered();
-      if(!items.length) S.lightbox=null;
+      if(!items.length){dismiss();break;}
       else { S.lightbox.items=items; S.lightbox.i=Math.min(S.lightbox.i,items.length-1); }
       render(); break;
     }
@@ -2080,8 +2221,8 @@ document.addEventListener('click',async ev=>{
     }
     case 'mat-new-surface': closeSheet(); matForm(null); break;
     case 'clay-new': closeSheet(); clayForm(null); break;
-    case 'open-mat': open('material',id); break;
-    case 'open-clay': open('clay',id); break;
+    case 'open-mat': openDetail('material',id,el); break;
+    case 'open-clay': openDetail('clay',id,el); break;
     case 'mat-edit': matForm(matById(id)); break;
     case 'clay-edit': clayForm(clayById(id)); break;
     case 'mat-save': await matSave(); break;
@@ -2114,10 +2255,10 @@ document.addEventListener('click',async ev=>{
     }
     case 'mat-del':
       if(!confirm('Delete this material? Glaze marks that used it will show "unknown".')) break;
-      await dbDel('materials',id); await loadAll(); back(); toast('Deleted'); break;
+      await dbDel('materials',id); await loadAll(); dismiss(); toast('Deleted'); break;
     case 'clay-del':
       if(!confirm('Delete this clay body?')) break;
-      await dbDel('clays',id); await loadAll(); back(); toast('Deleted'); break;
+      await dbDel('clays',id); await loadAll(); dismiss(); toast('Deleted'); break;
 
     /* pieces */
     case 'gallery-view':
@@ -2160,15 +2301,15 @@ document.addEventListener('click',async ev=>{
       const takens=ids.map(x=>importTaken[x]).filter(Boolean);
       await dbPut('pieces',{id:pid,name:'',clayId:'',stage:'Thrown',notes:'',photos:ids,pins:[],
         created:Date.now(),taken:takens.length?Math.min.apply(null,takens):null,updated:Date.now()});
-      clearPieceFilters(); S.q=''; S.freshPiece=pid; await loadAll(); open('piece',pid); toast('Piece added');
+      clearPieceFilters(); S.q=''; S.freshPiece=pid; await loadAll(); collection(); openDetail('piece',pid,el); toast('Piece added');
       break;
     }
-    case 'open-piece': gallery.scroll=window.scrollY; open('piece',id); break;
+    case 'open-piece': openDetail('piece',id,el); break;
     case 'piece-edit': pieceForm(pieceById(id),S.freshPiece===id); break;
     case 'piece-save': await pieceSave(); break;
     case 'piece-del':
       if(!confirm('Delete this piece and its marks?')) break;
-      await dbDel('pieces',id); await loadAll(); back(); toast('Deleted'); break;
+      await dbDel('pieces',id); await loadAll(); dismiss(); toast('Deleted'); break;
     case 'photo-sel':
       if(window.__dragLock) break; /* tap at the end of a drag isn't a select */
       S.photoIdx=+el.dataset.i; S.activePin=null; render(); break;
@@ -2197,7 +2338,7 @@ document.addEventListener('click',async ev=>{
     case 'pin-cancel': S.pinMode=false; render(); break;
     case 'pins-toggle': S.showPins=!S.showPins; render(); break;
     case 'pin-open': {
-      const p=pieceById(S.route.id);
+      const p=pieceById(S.detail.id);
       const pin=(p.pins||[]).find(x=>x.id===el.dataset.pin);
       if(!pin) break;
       if(pin.photoId!==(p.photos||[])[S.photoIdx]){ S.photoIdx=(p.photos||[]).indexOf(pin.photoId); }
@@ -2320,50 +2461,16 @@ document.addEventListener('touchstart',e=>{
 document.addEventListener('touchmove',()=>{ if(lpTimer){ clearTimeout(lpTimer); lpTimer=null; } },{passive:true});
 document.addEventListener('touchend',()=>{ if(lpTimer){ clearTimeout(lpTimer); lpTimer=null; } },{passive:true});
 
-/* swipe from the left edge to go back — standalone mode has no browser gesture.
-   Direction-locks after ~6px: horizontal claims the gesture (and suppresses the
-   scroll that made it feel janky); vertical hands it back to the scroller. */
-let esX=null,esY=null,esT=0,esLock=null;
-document.addEventListener('touchstart',e=>{
-  esX=null; esLock=null;
-  if(e.touches.length!==1) return;
-  const t=e.touches[0];
-  if(t.clientX>28) return;                                  /* must start at the edge */
-  if(document.getElementById('modal').innerHTML) return;
-  if(S.lightbox){
-    const lb=document.querySelector('.lightbox');
-    if(lb&&lb.classList.contains('zoomed')) return;          /* that's a pan, not a back */
-  }else if(!S.route) return;                                 /* tab roots have nowhere to go */
-  esX=t.clientX; esY=t.clientY; esT=Date.now();
-},{passive:true});
-document.addEventListener('touchmove',e=>{
-  if(esX===null) return;
-  const t=e.touches[0];
-  const dx=t.clientX-esX, dy=t.clientY-esY;
-  if(esLock===null){
-    if(Math.abs(dx)<6&&Math.abs(dy)<6) return;               /* not decided yet */
-    if(Math.abs(dx)>Math.abs(dy)) esLock='h';
-    else { esX=null; return; }                                /* it's a scroll — bow out */
-  }
-  e.preventDefault();                                         /* ours: no scrolling */
-},{passive:false});
-document.addEventListener('touchend',e=>{
-  if(esX===null) return;
-  const t=e.changedTouches[0];
-  const dx=t.clientX-esX;
-  esX=null;
-  if(esLock==='h'&&dx>70&&Date.now()-esT<700){
-    if(S.lightbox){ S.lightbox=null; render(); }
-    else back();
-  }
-  esLock=null;
-},{passive:true});
-/* hardware / gesture back */
 document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented) return;
+  if(S.lightbox&&e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault(); lbStep(e.key==='ArrowRight'?1:-1);return;
+  }
   if(e.key!=='Escape') return;
-  if(document.getElementById('modal').innerHTML){ draft=null; closeSheet(); }
-  else if(S.lightbox){ S.lightbox=null; render(); }
-  else if(S.route) back();
+  const menu=viewer.querySelector('.lbmenu:not([hidden])');
+  if(modal.firstChild){ draft=null; closeSheet(); }
+  else if(menu) menu.hidden=true;
+  else if(S.detail||S.lightbox) dismiss();
   else if(S.tab==='pieces'&&gallery.selection){gallery.selection=null;render();}
   else if(S.inspoSel){S.inspoSel=null;render();}
   else if(gallery.search){gallery.search=false;S.q='';render();}

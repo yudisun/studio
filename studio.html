@@ -229,8 +229,12 @@ body:has(#viewer:not([hidden])) #tabs{visibility:hidden}
   box-shadow:0 4px 24px #19171030}
 .lbmenu button{display:block;width:100%;text-align:left;padding:13px 18px;color:var(--danger);min-height:44px}
 .lightbox{height:100%;display:flex;flex-direction:column}
-.lightbox .crop{position:relative;overflow:hidden;touch-action:none;flex:1;min-height:48px;border-radius:0}
-.lightbox .crop img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;
+/* Keep the image full width and center tall references in a 3:4 window. */
+.lightbox .photo-area{flex:1;min-height:48px;display:flex;flex-direction:column;justify-content:center;
+  container-type:inline-size}
+.lightbox .crop{position:relative;overflow:hidden;touch-action:none;flex:none;display:flex;align-items:center;
+  max-height:85%;max-height:min(133.33333cqw,85%);border-radius:0}
+.lightbox .crop img{display:block;flex:none;width:100%;height:auto;user-select:none;
   transform-origin:center;transition:transform .18s}
 .lbnote{width:100%;background:transparent;border:none;padding:10px 1px;min-height:44px;font-size:13px;line-height:18px}
 .lbnote::placeholder{color:var(--fg3)}
@@ -1238,10 +1242,10 @@ function renderLightbox(){
     '<button class="viewer-info" data-a="viewer-info" aria-label="Photo details" aria-pressed="'+viewer.classList.contains('info-open')+'">'+
     navIcon(['M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0','M12 11v5M12 7.5v.1'])+'</button>'+
     '<div class="lbmenu" hidden><button data-a="lb-del">Delete image</button></div></div>';
-  const content='<div class="lightbox"><div class="crop">'+
+  const content='<div class="lightbox"><div class="photo-area"><div class="crop">'+
     '<img data-img="'+esc(it.imageId)+'" alt="'+esc(it.note||'Reference photo')+'" draggable="false">'+
     (items.length>1?'<button class="lbnav l" data-a="lb-prev" aria-label="Previous reference"></button>'+
-      '<button class="lbnav r" data-a="lb-next" aria-label="Next reference"></button>':'')+'</div>'+
+      '<button class="lbnav r" data-a="lb-next" aria-label="Next reference"></button>':'')+'</div></div>'+
     '<div class="lbbot"><input class="lbnote lbnotein" aria-label="Note" placeholder="Add a note" value="'+esc(it.note||'')+'">'+
       '<div class="lbtags">'+lbTagRow(it)+'</div></div></div>';
   panel('inspo','inspo:'+it.id,(i+1)+' / '+items.length,'',actions,content);
@@ -1259,56 +1263,66 @@ function renderLightbox(){
 }
 function attachLightboxGestures(d){
   const stage=d.querySelector('.crop'), img=stage.querySelector('img');
-  let z=1,ox=0,oy=0,sx=0,sy=0,drag=false,basePan=false,lastTap=0;
+  let z=1,ox=0,oy=0,sx=0,sy=0,drag=false,lastTap=0;
   let pinchD=0,pinchZ=1;
   const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  const overflow=()=>img.offsetHeight-stage.clientHeight;
-  const clampBase=()=>{ ox=0; oy=Math.min(0,Math.max(-Math.max(0,overflow()),oy)); };
+  // CSS centers the photo, so each edge is half the excess size away.
+  const limitY=()=>Math.max(0,(img.offsetHeight*z-stage.clientHeight)/2);
+  const clamp=(v,max)=>Math.max(-max,Math.min(max,v));
+  const constrain=()=>{
+    ox=clamp(ox,stage.clientWidth*(z-1)/2);
+    oy=clamp(oy,limitY());
+  };
   const apply=()=>{
     img.style.transform=(z===1&&!ox&&!oy)?'':'translate('+ox+'px,'+oy+'px) scale('+z+')';
-    d.classList.toggle('zoomed',z>1); /* edge-swipe close stands down while panning */
+    d.classList.toggle('zoomed',z>1);
+  };
+  const toggleZoom=()=>{
+    if(z>1){ z=1; ox=oy=0; }
+    else{ z=2.5; oy*=z; }
+    apply();
   };
   /* single-finger at 1x direction-locks: horizontal = flip to prev/next photo
      (with the image tracking the finger), vertical = pan inside the crop */
-  let nl=null,nsx=0,nsy=0,nlx=0,panY0=0,canSwipe=true;
+  let nl=null,nsx=0,nsy=0,nlx=0,panY0=0;
   stage.addEventListener('touchstart',e=>{
     if(e.touches.length===2){
-      pinchD=dist(e.touches); pinchZ=z; drag=false; basePan=false; nl='dead';
+      pinchD=dist(e.touches); pinchZ=z; drag=false; lastTap=0; nl='dead';
       img.style.transition='none'; e.preventDefault(); return;
     }
     if(e.touches.length!==1) return;
     const t=Date.now();
-    if(t-lastTap<300){ z=z>1?1:2.5; ox=0; oy=0; apply(); lastTap=0; e.preventDefault(); return; }
+    if(t-lastTap<300){ toggleZoom(); lastTap=0; e.preventDefault(); return; }
     lastTap=t;
     if(z>1){ drag=true; sx=e.touches[0].clientX-ox; sy=e.touches[0].clientY-oy; return; }
     nl=null; nsx=e.touches[0].clientX; nsy=e.touches[0].clientY; nlx=nsx;
-    canSwipe=true;
     panY0=e.touches[0].clientY-oy;
   },{passive:false});
   stage.addEventListener('touchmove',e=>{
     if(e.touches.length===2&&pinchD){
-      z=Math.min(6,Math.max(1,pinchZ*dist(e.touches)/pinchD));
-      if(z===1){ ox=0; clampBase(); }
+      const next=Math.min(6,Math.max(1,pinchZ*dist(e.touches)/pinchD));
+      ox*=next/z; oy*=next/z; z=next; constrain();
       apply(); e.preventDefault(); return;
     }
     if(e.touches.length!==1) return;
-    if(drag){ ox=e.touches[0].clientX-sx; oy=e.touches[0].clientY-sy; apply(); e.preventDefault(); return; }
+    if(drag){ lastTap=0; ox=e.touches[0].clientX-sx; oy=e.touches[0].clientY-sy; constrain(); apply(); e.preventDefault(); return; }
     const x=e.touches[0].clientX, y=e.touches[0].clientY;
     if(nl===null){
       const ax=Math.abs(x-nsx), ay=Math.abs(y-nsy);
       if(ax<7&&ay<7) return;
-      if(ax>ay) nl=canSwipe?'h':'dead';
-      else nl=overflow()>2?'v':'dead';
+      lastTap=0;
+      if(ax>ay) nl='h';
+      else nl=limitY()>0?'v':'dead';
       if(nl!=='dead') img.style.transition='none';
     }
     nlx=x;
     if(nl==='h'){ ox=x-nsx; apply(); e.preventDefault(); }
-    else if(nl==='v'){ oy=y-panY0; clampBase(); apply(); e.preventDefault(); }
+    else if(nl==='v'){ oy=clamp(y-panY0,limitY()); apply(); e.preventDefault(); }
   },{passive:false});
   stage.addEventListener('touchend',e=>{
     if(e.touches.length<2){ pinchD=0; img.style.transition=''; }
     if(e.touches.length===1&&z>1){ drag=true; sx=e.touches[0].clientX-ox; sy=e.touches[0].clientY-oy; return; }
-    drag=false; basePan=false;
+    drag=false;
     if(z===1&&nl==='h'){
       const dx=nlx-nsx;
       ox=0;
@@ -1316,18 +1330,45 @@ function attachLightboxGestures(d){
       apply(); /* not far enough — snap back */
     }
     nl=null;
-    if(z<1.05&&z!==1){ z=1; ox=0; clampBase(); apply(); }
+    if(z<1.05&&z!==1){ z=1; constrain(); apply(); }
   });
-  img.addEventListener('dblclick',()=>{ z=z>1?1:2.5; ox=0; oy=0; apply(); });
-  /* start a cropped image showing its MIDDLE, not its top */
-  const centerBase=()=>{
-    if(z!==1||drag||basePan) return;
-    img.style.transition='none';
-    ox=0; oy=-Math.max(0,overflow())/2; apply();
-    requestAnimationFrame(()=>{ img.style.transition=''; });
-  };
-  img.addEventListener('load',()=>setTimeout(centerBase,0));
-  if(img.complete&&img.naturalWidth) centerBase();
+  stage.addEventListener('touchcancel',()=>{
+    pinchD=lastTap=0; drag=false; nl=null; img.style.transition=''; constrain(); apply();
+  });
+  // Mouse and trackpad users also need access to the full height of a crop.
+  let mouse=null;
+  stage.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0||!limitY()) return;
+    mouse={id:e.pointerId,x:e.clientX,y:e.clientY,ox,oy};
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(mouse?.id!==e.pointerId) return;
+    if(!(e.buttons&1)){mouse=null;return;}
+    const dx=e.clientX-mouse.x,dy=e.clientY-mouse.y;
+    if(!stage.hasPointerCapture(e.pointerId)){
+      if(Math.abs(dy)<4&&Math.abs(dx)<4) return;
+      stage.setPointerCapture(e.pointerId);
+      img.style.transition='none';
+    }
+    ox=mouse.ox+dx; oy=mouse.oy+dy; constrain(); apply();
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(name,e=>{
+    if(mouse?.id===e.pointerId){ mouse=null; img.style.transition=''; }
+  });
+  stage.addEventListener('wheel',e=>{
+    if(e.ctrlKey||!limitY()) return;
+    e.preventDefault();
+    oy-=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1);
+    constrain(); apply();
+  },{passive:false});
+  img.addEventListener('dblclick',toggleZoom);
+  // Keep the photo inside its bounds when Info or rotation changes the crop.
+  const observer=new ResizeObserver(()=>{
+    if(!stage.isConnected){ observer.disconnect(); return; }
+    constrain(); apply();
+  });
+  observer.observe(stage);
+  observer.observe(img);
 }
 function lbStep(n){
   if(!S.lightbox) return;

@@ -1,6 +1,6 @@
 // Only static Tilt assets. Photos and records stay in Tilt's own IndexedDB.
 const prefix = 'studio-tilt-shell-';
-const cacheName = prefix + 'd78e9bf7e3ddf416';
+const cacheName = prefix + 'a2dc6b4bb909e028';
 const local = name => new URL(name, self.registration.scope).href;
 const shell = ["index.html","samples.js","manifest.webmanifest","hot-foot.webp","libheif-bundle.js","icon-32.png","icon-180.png","icon-192.png","icon-512.png"].map(local);
 self.addEventListener('install', event => {

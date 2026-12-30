@@ -38,6 +38,15 @@ a{color:var(--accent)}
 
 /* Layout */
 #app{min-height:100%;padding:var(--safe-t) 0 calc(var(--dock) + 32px)}
+/* Give iOS Home Screen apps a solid edge for the status bar. WebKit
+   samples a fixed box taller than 10px even when the top inset is zero. */
+@media (display-mode:standalone){
+  @supports (-webkit-touch-callout:none){
+    html{--status-edge:max(12px,var(--safe-t));scroll-padding-top:var(--status-edge)}
+    #status-edge{position:fixed;inset:0 0 auto;z-index:10;height:var(--status-edge);background:var(--bg)}
+    #app{padding-top:var(--status-edge)}
+  }
+}
 .hdr{display:flex;align-items:center;gap:7px;padding:4px 16px 14px}
 .hdr h1{margin:0;font-size:20px;line-height:24px;letter-spacing:-.65px;font-weight:500;overflow-wrap:anywhere}
 .hdr .sub{font-size:11px;line-height:16px;color:var(--fg3)}
@@ -658,6 +667,7 @@ input,textarea{caret-color:var(--burn)}
 </style>
 </head>
 <body>
+<div id="status-edge" aria-hidden="true"></div>
 <div id="app"></div>
 <nav id="tabs" aria-label="Tilt tabs"></nav>
 <div id="modal"></div>

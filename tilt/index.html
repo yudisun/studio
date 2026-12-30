@@ -487,6 +487,12 @@ input,textarea{caret-color:var(--burn)}
 #tabs button[aria-current=true]{font-weight:680;color:var(--fg)}
 #tabs button[aria-current=true] svg{color:var(--burn)}
 #tabs button:last-child svg{stroke-linecap:square;stroke-linejoin:miter}
+/* Keep the label baseline close to the home indicator's safe area. */
+@media (max-width:739px) and (orientation:portrait){
+  :root{--nav-pad:max(8px,var(--safe-b));--dock:calc(52px + var(--nav-pad))}
+  #tabs{padding-bottom:var(--nav-pad)}
+  #tabs button{justify-content:flex-end;padding:0 0 2px}
+}
 .empty,.first-piece{font-size:14px;font-weight:450;letter-spacing:-.014em;color:var(--fg3);text-align:center}
 .empty b{font-size:18px;font-weight:640;letter-spacing:-.04em}
 .first-piece{max-width:275px;margin:clamp(36px,14vh,165px) auto 24px;padding:0 14px}
